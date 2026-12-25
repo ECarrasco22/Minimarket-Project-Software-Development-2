@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniMarket.Application.Interfaces;
 using MiniMarket.Domain.Entities;
 using MiniMarket.Infrastructure.Identity;
+using System.Reflection;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -38,6 +39,8 @@ namespace MiniMarket.Infrastructure.Persistence
         public DbSet<DetalleCompra> DetallesCompra { get; set; }
 
         public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+
+        private int? TiendaActual => _currentTenant.TiendaId;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -218,6 +221,64 @@ namespace MiniMarket.Infrastructure.Persistence
             builder.Entity<ApplicationUser>()
                 .Property(u => u.Nombre)
                 .HasMaxLength(150);
+
+            // ==========================================
+            // 8. FILTRO GLOBAL POR TIENDA
+            // ==========================================
+
+            foreach (var entityType in builder.Model.GetEntityTypes())
+            {
+                if (typeof(EntidadDeTienda).IsAssignableFrom(entityType.ClrType))
+                {
+                    typeof(AppDbContext)
+                        .GetMethod(nameof(AplicarFiltroTienda), BindingFlags.NonPublic | BindingFlags.Instance)!
+                        .MakeGenericMethod(entityType.ClrType)
+                        .Invoke(this, new object[] { builder });
+                }
+            }
+        }
+
+        private void AplicarFiltroTienda<T>(ModelBuilder builder) where T : EntidadDeTienda
+        {
+            builder.Entity<T>().HasQueryFilter(e => e.TiendaId == TiendaActual);
+        }
+
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            AplicarTiendaActual();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override Task<int> SaveChangesAsync(
+            bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            AplicarTiendaActual();
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        private void AplicarTiendaActual()
+        {
+            var tienda = _currentTenant.TiendaId;
+
+            foreach (var entry in ChangeTracker.Entries<EntidadDeTienda>())
+            {
+                if (entry.State == EntityState.Added)
+                {
+                    if (tienda.HasValue) 
+                    {
+                        entry.Entity.TiendaId = tienda.Value;
+                    }
+                    else if (entry.Entity.TiendaId == 0)
+                    {
+                        throw new InvalidOperationException(
+                            "No hay una tienda activa para guardar este registro.");
+                    }
+                }
+                else if (entry.State == EntityState.Modified)
+                {
+                    entry.Property(e => e.TiendaId).IsModified = false;
+                }
+            }
         }
     }
 }
