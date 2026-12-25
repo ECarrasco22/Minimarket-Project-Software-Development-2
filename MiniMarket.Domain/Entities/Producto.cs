@@ -2,7 +2,7 @@
 
 namespace MiniMarket.Domain.Entities
 {
-    public class Producto
+    public class Producto : EntidadDeTienda
     {
         public string? Codigo { get; set; }
         public string Nombre { get; set; } = string.Empty;

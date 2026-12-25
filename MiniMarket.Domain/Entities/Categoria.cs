@@ -1,7 +1,5 @@
 ﻿using System;
 
-using System;
-
 namespace MiniMarket.Domain.Entities;
 
 public class Categoria : EntidadDeTienda

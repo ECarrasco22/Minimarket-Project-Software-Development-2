@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MiniMarket.Application\MiniMarket.Application.csproj" />
+    <ProjectReference Include="..\MiniMarket.Domain\MiniMarket.Domain.csproj" />
   </ItemGroup>
 
 </Project>

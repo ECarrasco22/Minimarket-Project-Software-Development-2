@@ -1,0 +1,223 @@
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using MiniMarket.Application.Interfaces;
+using MiniMarket.Domain.Entities;
+using MiniMarket.Infrastructure.Identity;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MiniMarket.Infrastructure.Persistence
+{
+    public class AppDbContext : IdentityDbContext<ApplicationUser>
+    {
+        private readonly ICurrentTenant _currentTenant;
+
+        public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentTenant currentTenant)
+            : base(options)
+        {
+            _currentTenant = currentTenant;
+        }
+
+        // Entidades del Sistema
+
+        public DbSet<Tienda> Tiendas { get; set; }
+
+        public DbSet<Categoria> Categorias { get; set; }
+
+        public DbSet<Producto> Productos { get; set; }
+
+        public DbSet<Suplidor> Suplidores { get; set; }
+
+        public DbSet<Venta> Ventas { get; set; }
+
+        public DbSet<DetalleVenta> DetallesVenta { get; set; }
+
+        public DbSet<Compra> Compras { get; set; }
+
+        public DbSet<DetalleCompra> DetallesCompra { get; set; }
+
+        public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            // 1. Configuración de ASP.NET Core Identity
+            base.OnModelCreating(builder);
+
+            // ==========================================
+            // 2. PRECISIÓN DE VALORES MONETARIOS
+            // ==========================================
+
+            builder.Entity<Producto>()
+                .Property(p => p.PrecioVenta)
+                .HasPrecision(18, 2);
+
+            builder.Entity<Producto>()
+                .Property(p => p.CostoCompra)
+                .HasPrecision(18, 2);
+
+            builder.Entity<Venta>()
+                .Property(v => v.Total)
+                .HasPrecision(18, 2);
+
+            builder.Entity<Compra>()
+                .Property(c => c.Total)
+                .HasPrecision(18, 2);
+
+            builder.Entity<DetalleVenta>()
+                .Property(d => d.PrecioUnitario)
+                .HasPrecision(18, 2);
+
+            builder.Entity<DetalleVenta>()
+                .Property(d => d.Subtotal)
+                .HasPrecision(18, 2);
+
+            builder.Entity<DetalleCompra>()
+                .Property(d => d.CostoUnitario)
+                .HasPrecision(18, 2);
+
+            builder.Entity<DetalleCompra>()
+                .Property(d => d.Subtotal)
+                .HasPrecision(18, 2);
+
+
+            // ==========================================
+            // 3. ÍNDICES ÚNICOS POR TIENDA
+            // ==========================================
+
+            builder.Entity<Producto>()
+                .HasIndex(p => new { p.TiendaId, p.Codigo })
+                .IsUnique()
+                .HasFilter("[Codigo] IS NOT NULL");
+
+            builder.Entity<Venta>()
+                .HasIndex(v => new { v.TiendaId, v.Numero })
+                .IsUnique();
+
+            builder.Entity<Compra>()
+                .HasIndex(c => new { c.TiendaId, c.Numero })
+                .IsUnique();
+
+
+            // ==========================================
+            // 4. RELACIONES Y ELIMINACIÓN EN CASCADA
+            // ==========================================
+
+            builder.Entity<DetalleVenta>()
+                .HasOne(d => d.Venta)
+                .WithMany(v => v.Detalles)
+                .HasForeignKey(d => d.VentaId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<DetalleCompra>()
+                .HasOne(d => d.Compra)
+                .WithMany(c => c.Detalles)
+                .HasForeignKey(d => d.CompraId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            // ==========================================
+            // 5. RELACIONES CON ELIMINACIÓN RESTRINGIDA
+            // ==========================================
+
+            builder.Entity<DetalleVenta>()
+                .HasOne(d => d.Producto)
+                .WithMany()
+                .HasForeignKey(d => d.ProductoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<DetalleCompra>()
+                .HasOne(d => d.Producto)
+                .WithMany()
+                .HasForeignKey(d => d.ProductoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<MovimientoInventario>()
+                .HasOne(m => m.Producto)
+                .WithMany()
+                .HasForeignKey(m => m.ProductoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Producto>()
+                .HasOne(p => p.Categoria)
+                .WithMany(c => c.Productos)
+                .HasForeignKey(p => p.CategoriaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Compra>()
+                .HasOne(c => c.Suplidor)
+                .WithMany()
+                .HasForeignKey(c => c.SuplidorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            // ==========================================
+            // 6. LONGITUDES DE CADENAS
+            // ==========================================
+
+            builder.Entity<Tienda>()
+                .Property(t => t.Nombre)
+                .HasMaxLength(150);
+
+            builder.Entity<Categoria>()
+                .Property(c => c.Nombre)
+                .HasMaxLength(150);
+
+            builder.Entity<Producto>()
+                .Property(p => p.Nombre)
+                .HasMaxLength(150);
+
+            builder.Entity<Producto>()
+                .Property(p => p.Codigo)
+                .HasMaxLength(50);
+
+            builder.Entity<Suplidor>()
+                .Property(s => s.Nombre)
+                .HasMaxLength(150);
+
+            builder.Entity<Suplidor>()
+                .Property(s => s.Telefono)
+                .HasMaxLength(30);
+
+            builder.Entity<Suplidor>()
+                .Property(s => s.Correo)
+                .HasMaxLength(150);
+
+            // ==========================================
+            // 7. CAMPOS DE USUARIO Y ENUM
+            // ==========================================
+
+            builder.Entity<Venta>()
+                .Property(v => v.UsuarioId)
+                .HasMaxLength(450)
+                .IsRequired();
+
+            builder.Entity<Compra>()
+                .Property(c => c.UsuarioId)
+                .HasMaxLength(450)
+                .IsRequired();
+
+            builder.Entity<Compra>()
+                .Property(c => c.NombreSuplidor)
+                .HasMaxLength(150);
+
+            builder.Entity<MovimientoInventario>()
+                .Property(m => m.UsuarioId)
+                .HasMaxLength(450)
+                .IsRequired();
+
+            builder.Entity<MovimientoInventario>()
+                .Property(m => m.Motivo)
+                .HasMaxLength(250);
+
+            builder.Entity<MovimientoInventario>()
+                .Property(m => m.Tipo)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            builder.Entity<ApplicationUser>()
+                .Property(u => u.Nombre)
+                .HasMaxLength(150);
+        }
+    }
+}
