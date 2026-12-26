@@ -34,6 +34,7 @@ namespace MiniMarket.Infrastructure
              .AddErrorDescriber<SpanishIdentityErrorDescriber>()
              .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
             services.AddScoped<IRegistroTiendaService, RegistroTiendaService>();
+            services.AddScoped<IUsuarioService, UsuarioService>();
 
             return services;
         }
