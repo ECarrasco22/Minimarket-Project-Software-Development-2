@@ -1,0 +1,93 @@
+﻿@using MiniMarket.Application.Models
+@model List<CategoriaDto>
+@{
+    ViewData["Title"] = "Categorías";
+    var esAdmin = User.IsInRole(Roles.Admin);
+    var busqueda = ViewData["Busqueda"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Categorías</h1>
+    @if (esAdmin)
+    {
+        <a asp-action="Crear" class="btn btn-primary">Nueva categoría</a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input type="text" name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por nombre" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        @if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Productos</th>
+                @if (esAdmin)
+                {
+                    <th>Estado</th>
+                    <th></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Nombre</td>
+                    <td>@c.CantidadProductos</td>
+
+                    @if (esAdmin)
+                    {
+                        <td>
+                            @if (c.Activo)
+                            {
+                                <span class="badge bg-success">Activa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactiva</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Editar" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+
+                            <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <input type="hidden" name="activo" value="@((!c.Activo).ToString().ToLower())" />
+                                <button type="submit"
+                                        class="btn btn-sm @(c.Activo ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(c.Activo ? "Desactivar" : "Activar")
+                                </button>
+                            </form>
+
+                            @if (c.CantidadProductos == 0)
+                            {
+                                <form asp-action="Eliminar" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}

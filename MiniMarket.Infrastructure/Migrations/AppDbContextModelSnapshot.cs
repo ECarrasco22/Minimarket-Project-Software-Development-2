@@ -176,6 +176,9 @@ namespace MiniMarket.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TiendaId", "Nombre")
+                        .IsUnique();
+
                     b.ToTable("Categorias");
                 });
 

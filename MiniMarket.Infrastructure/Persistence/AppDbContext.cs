@@ -101,6 +101,10 @@ namespace MiniMarket.Infrastructure.Persistence
                 .HasIndex(c => new { c.TiendaId, c.Numero })
                 .IsUnique();
 
+            builder.Entity<Categoria>()
+                .HasIndex(c => new { c.TiendaId, c.Nombre })
+                .IsUnique();
+
 
             // ==========================================
             // 4. RELACIONES Y ELIMINACIÓN EN CASCADA

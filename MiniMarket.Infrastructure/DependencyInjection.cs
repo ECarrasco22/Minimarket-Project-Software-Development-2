@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MiniMarket.Infrastructure.Identity;
 using MiniMarket.Infrastructure.Persistence;
 using MiniMarket.Application.Interfaces;
+using MiniMarket.Infrastructure.Services;
 
 namespace MiniMarket.Infrastructure
 {
@@ -35,6 +36,7 @@ namespace MiniMarket.Infrastructure
              .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
             services.AddScoped<IRegistroTiendaService, RegistroTiendaService>();
             services.AddScoped<IUsuarioService, UsuarioService>();
+            services.AddScoped<ICategoriaService, CategoriaService>();
 
             return services;
         }
