@@ -1,0 +1,65 @@
+﻿@using MiniMarket.Application.Models
+@model List<ProductoDto>
+@{
+    ViewData["Title"] = "Productos";
+    var busqueda = ViewData["Busqueda"] as string;
+}
+
+<h1 class="h3 mb-3">Productos</h1>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input type="text" name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por nombre o código" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <select name="categoriaId" asp-items="ViewBag.Categorias" class="form-select">
+            <option value="">Todas las categorías</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        @if (Context.Request.Query.Any())
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th class="text-end">Precio</th>
+                    <th class="text-end">Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Codigo</td>
+                        <td>@p.Nombre</td>
+                        <td>@p.CategoriaNombre</td>
+                        <td class="text-end">@p.PrecioVenta.ToString("N2")</td>
+                        <td class="text-end">
+                            @p.StockActual
+                            @if (p.StockBajo)
+                            {
+                                <span class="badge bg-danger ms-1">Bajo</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

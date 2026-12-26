@@ -1,6 +1,8 @@
+namespace MiniMarket.Domain.Enums;
+
 public enum TipoMovimiento
 {
-    Entrada,
-    Salida,
+    Compra,
+    Venta,
     Ajuste
 }

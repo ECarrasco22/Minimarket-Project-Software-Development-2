@@ -37,6 +37,7 @@ namespace MiniMarket.Infrastructure
             services.AddScoped<IRegistroTiendaService, RegistroTiendaService>();
             services.AddScoped<IUsuarioService, UsuarioService>();
             services.AddScoped<ICategoriaService, CategoriaService>();
+            services.AddScoped<IProductoService, ProductoService>();
 
             return services;
         }

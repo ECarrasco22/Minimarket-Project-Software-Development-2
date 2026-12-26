@@ -1,4 +1,4 @@
-﻿using System;
+﻿using MiniMarket.Domain.Enums;
 
 namespace MiniMarket.Domain.Entities 
 {

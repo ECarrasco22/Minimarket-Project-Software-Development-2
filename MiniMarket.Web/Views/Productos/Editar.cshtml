@@ -1,0 +1,79 @@
+﻿@model ProductoViewModel
+@{
+    ViewData["Title"] = "Editar producto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <h1 class="h3 mb-4">Editar producto</h1>
+
+        <form asp-action="Editar" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="StockActual" />
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Codigo" class="form-label"></label>
+                    <input asp-for="Codigo" class="form-control" />
+                    <span asp-validation-for="Codigo" class="text-danger"></span>
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Nombre" class="form-label"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label"></label>
+                <textarea asp-for="Descripcion" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CategoriaId" class="form-label"></label>
+                <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select">
+                    <option value="">Sin categoría</option>
+                </select>
+                <span asp-validation-for="CategoriaId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PrecioVenta" class="form-label"></label>
+                    <input asp-for="PrecioVenta" type="number" step="0.01" min="0.01" class="form-control" />
+                    <span asp-validation-for="PrecioVenta" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CostoCompra" class="form-label"></label>
+                    <input asp-for="CostoCompra" type="number" step="0.01" min="0.01" class="form-control" />
+                    <span asp-validation-for="CostoCompra" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Stock actual</label>
+                    <input type="text" class="form-control" value="@Model.StockActual" disabled />
+                    <div class="form-text">El stock cambia con las ventas, las compras y los ajustes de inventario.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="StockMinimo" class="form-label"></label>
+                    <input asp-for="StockMinimo" type="number" min="0" class="form-control" />
+                    <span asp-validation-for="StockMinimo" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
