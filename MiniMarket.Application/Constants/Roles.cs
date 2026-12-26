@@ -4,7 +4,7 @@ using System.Text;
 
 namespace MiniMarket.Application.Constants
 {
-    internal class Roles
+    public class Roles
     {
         public const string Admin = "Admin";
         public const string Caja = "Caja";

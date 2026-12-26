@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MiniMarket.Infrastructure.Identity;
 using MiniMarket.Infrastructure.Persistence;
+using MiniMarket.Application.Interfaces;
 
 namespace MiniMarket.Infrastructure
 {
@@ -27,7 +28,12 @@ namespace MiniMarket.Infrastructure
                 options.User.RequireUniqueEmail = true;
             })
              .AddEntityFrameworkStores<AppDbContext>()
-             .AddDefaultTokenProviders();
+             .AddDefaultTokenProviders()
+             .AddEntityFrameworkStores<AppDbContext>()
+             .AddDefaultTokenProviders()
+             .AddErrorDescriber<SpanishIdentityErrorDescriber>()
+             .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
+            services.AddScoped<IRegistroTiendaService, RegistroTiendaService>();
 
             return services;
         }
