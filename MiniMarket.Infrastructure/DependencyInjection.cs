@@ -30,8 +30,6 @@ namespace MiniMarket.Infrastructure
             })
              .AddEntityFrameworkStores<AppDbContext>()
              .AddDefaultTokenProviders()
-             .AddEntityFrameworkStores<AppDbContext>()
-             .AddDefaultTokenProviders()
              .AddErrorDescriber<SpanishIdentityErrorDescriber>()
              .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
             services.AddScoped<IRegistroTiendaService, RegistroTiendaService>();
@@ -41,6 +39,8 @@ namespace MiniMarket.Infrastructure
             services.AddScoped<ISuplidorService, SuplidorService>();
             services.AddScoped<IVentaService, VentaService>();
             services.AddScoped<ICompraService, CompraService>();
+            services.AddScoped<IInventarioService, InventarioService>();
+            services.AddScoped<IPanelService, PanelService>();
 
             return services;
         }

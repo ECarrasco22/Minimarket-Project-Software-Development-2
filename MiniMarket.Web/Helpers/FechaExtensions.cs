@@ -2,7 +2,10 @@
 {
     public static class FechaExtensions
     {
-        // Las fechas se guardan en UTC. República Dominiacana es UTC-4 todo el añ
+        // Las fechas se guardan en UTC. República Dominicana es UTC-4 todo el año
         public static DateTime AHoraLocal(this DateTime utc) => utc.AddHours(-4);
+
+        // Las 12:00 a. m. de hoy en República Dominicana, expresadas en UTC
+        public static DateTime InicioDeHoyUtc() => DateTime.UtcNow.AHoraLocal().Date.AddHours(4);
     }
 }

@@ -147,7 +147,7 @@ public class VentaService : IVentaService
     // ==========================================
     // HISTORIAL
     // ==========================================
-    public async Task<List<VentaListadoDto>> ListarAsync(string? usuarioId)
+    public async Task<List<VentaListadoDto>> ListarAsync(string? usuarioId, int limite = 100)
     {
         var consulta = _db.Ventas.AsNoTracking();
 
@@ -158,7 +158,7 @@ public class VentaService : IVentaService
 
         var ventas = await consulta
             .OrderByDescending(v => v.Numero)
-            .Take(100)
+            .Take(limite)
             .Select(v => new
             {
                 v.Id,

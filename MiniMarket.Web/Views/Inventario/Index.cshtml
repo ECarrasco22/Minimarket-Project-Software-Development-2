@@ -1,0 +1,99 @@
+﻿@using MiniMarket.Application.Models
+@model List<ProductoDto>
+@{
+    ViewData["Title"] = "Inventario";
+    var busqueda = ViewData["Busqueda"] as string;
+    var soloBajos = ViewData["SoloBajos"] is true;
+    var esAdmin = User.IsInRole(Roles.Admin);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Inventario</h1>
+    @if (esAdmin)
+    {
+        <a asp-action="Movimientos" class="btn btn-outline-primary">Ver movimientos</a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-sm-6 col-md-4">
+        <input type="text" name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por nombre o código" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <select name="categoriaId" asp-items="ViewBag.Categorias" class="form-select">
+            <option value="">Todas las categorías</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <div class="form-check">
+            <input type="checkbox" name="soloBajos" value="true" id="soloBajos" class="form-check-input" checked="@soloBajos" />
+            <label for="soloBajos" class="form-check-label">Solo stock bajo</label>
+        </div>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        @if (Context.Request.Query.Any())
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">@(soloBajos ? "No hay productos con stock bajo." : "No hay registros.")</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Mínimo</th>
+                    <th>Estado</th>
+                    @if (esAdmin)
+                    {
+                        <th></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Codigo</td>
+                        <td>@p.Nombre</td>
+                        <td>@p.CategoriaNombre</td>
+                        <td class="text-end">@p.StockActual</td>
+                        <td class="text-end">@p.StockMinimo</td>
+                        <td>
+                            @if (p.StockActual == 0)
+                            {
+                                <span class="badge bg-danger">Agotado</span>
+                            }
+                            else if (p.StockBajo)
+                            {
+                                <span class="badge bg-warning text-dark">Bajo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Normal</span>
+                            }
+                        </td>
+                        @if (esAdmin)
+                        {
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Ajustar" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Ajustar</a>
+                                <a asp-action="Movimientos" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Movimientos</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

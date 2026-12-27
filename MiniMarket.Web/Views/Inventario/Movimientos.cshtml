@@ -1,0 +1,50 @@
+﻿@using MiniMarket.Application.Models
+@model List<MovimientoListadoDto>
+@{
+    ViewData["Title"] = "Movimientos";
+    var producto = ViewData["Producto"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(producto == null ? "Movimientos de inventario" : $"Movimientos de {producto}")</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver al inventario</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Producto</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Cantidad</th>
+                    <th class="text-end">Stock resultante</th>
+                    <th>Motivo</th>
+                    <th>Usuario</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td>@m.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td>@m.Producto</td>
+                        <td>@m.Tipo</td>
+                        <td class="text-end @(m.Cantidad > 0 ? "text-success" : "text-danger")">@m.Cantidad.ToString("+0;-0")</td>
+                        <td class="text-end">@m.StockResultante</td>
+                        <td>@m.Motivo</td>
+                        <td>@m.Usuario</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted small">Se muestran los últimos 100 movimientos.</p>
+}
