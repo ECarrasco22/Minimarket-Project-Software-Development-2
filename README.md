@@ -1,5 +1,71 @@
 # MiniMarketIntec
-### 🚧Está en desarrollo y puede cambiar.
 
 ![Status](https://img.shields.io/badge/status-work%20in%20progress-yellow)
 [![INTEC](https://img.shields.io/badge/Universidad-INTEC-e4002b)](https://www.intec.edu.do)
+
+Sistema web de gestión para mini markets y colmados de República Dominicana. Varias tiendas usan la misma aplicación y cada una ve solo sus propios datos (multi-tenant).
+
+> Los módulos principales están completos. Siguen el rediseño de la interfaz y la publicación en internet.
+
+## Módulos
+
+| Módulo | Admin | Caja |
+|---|---|---|
+| Panel de resumen | Ventas y compras de hoy de toda la tienda | Solo sus ventas de hoy |
+| Ventas | Registra ventas y ve todas | Registra ventas y ve solo las suyas |
+| Inventario | Consulta stock, ajusta con motivo y ve los movimientos | Consulta stock |
+| Productos | Crea, edita, activa y desactiva | Consulta los activos, sin ver el costo |
+| Categorías | Administra | Consulta las activas |
+| Compras | Registra compras y ve el historial | Sin acceso |
+| Suplidores | Administra | Sin acceso |
+| Usuarios | Crea, activa y desactiva cajeros | Sin acceso |
+
+## Tecnologías
+
+- C# y .NET 10, ASP.NET Core MVC (Razor)
+- Entity Framework Core 10 y SQL Server (LocalDB)
+- ASP.NET Core Identity
+- Bootstrap 5
+- xUnit con EF Core InMemory
+
+## Estructura
+
+| Proyecto | Contenido |
+|---|---|
+| `MiniMarket.Domain` | Entidades y enumeraciones |
+| `MiniMarket.Application` | Interfaces, DTOs y constantes |
+| `MiniMarket.Infrastructure` | Base de datos, Identity, servicios y migraciones |
+| `MiniMarket.Web` | Controladores, vistas y ViewModels |
+| `MiniMarket.UnitTests` | Pruebas unitarias |
+
+## Cómo ejecutarlo
+
+Necesitas Visual Studio con la carga de trabajo **Desarrollo de ASP.NET y web**, el SDK de .NET 10 y SQL Server LocalDB.
+
+1. Clona el repositorio y abre `MiniMarketSaaS.slnx` en Visual Studio.
+2. Clic derecho en `MiniMarket.Web` y elige **Establecer como proyecto de inicio**.
+3. Abre **Herramientas > Administrador de paquetes NuGet > Consola del Administrador de paquetes**.
+4. En **Proyecto predeterminado** elige `MiniMarket.Infrastructure` y ejecuta:
+
+   ```powershell
+   Update-Database
+   ```
+
+5. Pulsa **F5**. La aplicación abre en `https://localhost:7200`.
+6. Registra una tienda. Ese primer usuario queda como Admin y puede crear cajeros en **Usuarios**.
+
+La cadena de conexión está en `MiniMarket.Web/appsettings.json`.
+
+## Pruebas
+
+En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
+
+Hay 46 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario y panel.
+
+## Decisiones técnicas
+
+- **Aislamiento por tienda:** un filtro global de EF Core limita cada consulta a la tienda del usuario, y `SaveChanges` asigna la tienda a cada registro nuevo.
+- **Permisos en el servidor:** los controladores validan el rol. Ocultar un botón es solo comodidad visual.
+- **Stock trazable:** cada venta, compra o ajuste guarda un movimiento con la cantidad, el stock resultante y el usuario.
+- **Operaciones simultáneas:** ventas, compras y ajustes usan transacciones `Serializable`, para que dos operaciones no se pisen el stock.
+- **Precio histórico:** cada venta guarda el precio del momento, así que cambiar un producto no altera ventas anteriores.
