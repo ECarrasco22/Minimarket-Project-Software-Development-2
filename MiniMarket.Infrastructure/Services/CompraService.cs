@@ -177,9 +177,10 @@ public class CompraService : ICompraService
             await transaccion.CommitAsync();
             return ResultadoCompra.Ok(compra.Id, compra.Numero, compra.Total);
         }
-        catch (DbUpdateException)
+        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
         {
-            await transaccion.RollbackAsync();
+            // Dos operaciones simultáneas chocaron (número repetido o bloqueo).
+            // Al salir del método, "await using" deshace la transacción
             return ResultadoCompra.Fallo(
                 "No se pudo guardar la compra porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.");
         }

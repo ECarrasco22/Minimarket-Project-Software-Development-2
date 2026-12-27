@@ -135,10 +135,10 @@ public class VentaService : IVentaService
             await transaccion.CommitAsync();
             return ResultadoVenta.Ok(venta.Id, venta.Numero, venta.Total);
         }
-        catch (DbUpdateException)
+        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
         {
-            // Dos ventas simultáneas chocaron (número repetido o bloqueo)
-            await transaccion.RollbackAsync();
+            // Dos operaciones simultáneas chocaron (número repetido o bloqueo).
+            // Al salir del método, "await using" deshace la transacción
             return ResultadoVenta.Fallo(
                 "No se pudo guardar la venta porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.");
         }
