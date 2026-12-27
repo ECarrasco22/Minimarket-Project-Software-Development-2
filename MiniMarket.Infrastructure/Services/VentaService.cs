@@ -1,0 +1,240 @@
+﻿using System.Data;
+using Microsoft.EntityFrameworkCore;
+using MiniMarket.Application.Interfaces;
+using MiniMarket.Application.Models;
+using MiniMarket.Domain.Entities;
+using MiniMarket.Domain.Enums;
+using MiniMarket.Infrastructure.Persistence;
+
+namespace MiniMarket.Infrastructure.Services;
+
+public class VentaService : IVentaService
+{
+    private readonly AppDbContext _db;
+
+    public VentaService(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    // ==========================================
+    // CONFIRMAR UNA VENTA
+    // ==========================================
+    public async Task<ResultadoVenta> ConfirmarAsync(List<ItemVentaDto> items, string usuarioId)
+    {
+        // 1. Validaciones básicas
+        if (items == null || items.Count == 0)
+        {
+            return ResultadoVenta.Fallo("Agrega al menos un producto a la venta.");
+        }
+
+        if (items.Any(i => i.Cantidad <= 0))
+        {
+            return ResultadoVenta.Fallo("Todas las cantidades deben ser mayores que 0.");
+        }
+
+        // 2. Si el mismo producto viene en dos líneas, se suman
+        var lineas = items
+            .GroupBy(i => i.ProductoId)
+            .Select(g => new { ProductoId = g.Key, Cantidad = g.Sum(i => i.Cantidad) })
+            .ToList();
+
+        // 3. Transacción. En SQL Server usa el nivel más estricto; en las pruebas
+        //    (base en memoria) ese nivel no existe, por eso la comprobación
+        await using var transaccion = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable)
+            : await _db.Database.BeginTransactionAsync();
+
+        try
+        {
+            // 4. Cargar los productos (el filtro global ya limita a esta tienda)
+            var ids = lineas.Select(l => l.ProductoId).ToList();
+            var productos = await _db.Productos
+                .Where(p => ids.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id);
+
+            // 5. Validar existencia, estado y stock de TODAS las líneas
+            var errores = new List<string>();
+
+            foreach (var linea in lineas)
+            {
+                if (!productos.TryGetValue(linea.ProductoId, out var producto))
+                {
+                    errores.Add("Uno de los productos ya no existe.");
+                    continue;
+                }
+
+                if (!producto.Activo)
+                {
+                    errores.Add($"El producto \"{producto.Nombre}\" está inactivo.");
+                    continue;
+                }
+
+                if (linea.Cantidad > producto.StockActual)
+                {
+                    errores.Add($"Stock insuficiente de \"{producto.Nombre}\". Disponible: {producto.StockActual}.");
+                }
+            }
+
+            if (errores.Count > 0)
+            {
+                await transaccion.RollbackAsync();
+                return ResultadoVenta.Fallo(errores.ToArray());
+            }
+
+            // 6. Número consecutivo dentro de la tienda
+            var ultimo = await _db.Ventas.MaxAsync(v => (int?)v.Numero) ?? 0;
+
+            // 7. Crear la venta con sus detalles. El precio sale de la base de datos
+            var venta = new Venta
+            {
+                Numero = ultimo + 1,
+                Fecha = DateTime.UtcNow,
+                UsuarioId = usuarioId
+            };
+
+            foreach (var linea in lineas)
+            {
+                var producto = productos[linea.ProductoId];
+
+                venta.Detalles.Add(new DetalleVenta
+                {
+                    Producto = producto,
+                    Cantidad = linea.Cantidad,
+                    PrecioUnitario = producto.PrecioVenta,
+                    Subtotal = producto.PrecioVenta * linea.Cantidad
+                });
+
+                producto.StockActual -= linea.Cantidad;
+            }
+
+            venta.Total = venta.Detalles.Sum(d => d.Subtotal);
+
+            _db.Ventas.Add(venta);
+            await _db.SaveChangesAsync();   // aquí se genera venta.Id
+
+            // 8. Un movimiento de inventario por cada producto vendido
+            foreach (var linea in lineas)
+            {
+                var producto = productos[linea.ProductoId];
+
+                _db.MovimientosInventario.Add(new MovimientoInventario
+                {
+                    Producto = producto,
+                    Tipo = TipoMovimiento.Venta,
+                    Cantidad = -linea.Cantidad,
+                    StockResultante = producto.StockActual,
+                    VentaId = venta.Id,
+                    UsuarioId = usuarioId,
+                    Fecha = venta.Fecha
+                });
+            }
+
+            await _db.SaveChangesAsync();
+
+            await transaccion.CommitAsync();
+            return ResultadoVenta.Ok(venta.Id, venta.Numero, venta.Total);
+        }
+        catch (DbUpdateException)
+        {
+            // Dos ventas simultáneas chocaron (número repetido o bloqueo)
+            await transaccion.RollbackAsync();
+            return ResultadoVenta.Fallo(
+                "No se pudo guardar la venta porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.");
+        }
+    }
+
+    // ==========================================
+    // HISTORIAL
+    // ==========================================
+    public async Task<List<VentaListadoDto>> ListarAsync(string? usuarioId)
+    {
+        var consulta = _db.Ventas.AsNoTracking();
+
+        if (usuarioId != null)
+        {
+            consulta = consulta.Where(v => v.UsuarioId == usuarioId);
+        }
+
+        var ventas = await consulta
+            .OrderByDescending(v => v.Numero)
+            .Take(100)
+            .Select(v => new
+            {
+                v.Id,
+                v.Numero,
+                v.Fecha,
+                v.Total,
+                v.UsuarioId,
+                Articulos = v.Detalles.Sum(d => d.Cantidad)
+            })
+            .ToListAsync();
+
+        var nombres = await NombresDeUsuariosAsync(
+            ventas.Select(v => v.UsuarioId).Distinct().ToList());
+
+        return ventas.Select(v => new VentaListadoDto
+        {
+            Id = v.Id,
+            Numero = v.Numero,
+            Fecha = v.Fecha,
+            Total = v.Total,
+            Articulos = v.Articulos,
+            Vendedor = nombres.GetValueOrDefault(v.UsuarioId, "—")
+        }).ToList();
+    }
+
+    // ==========================================
+    // DETALLE DE UNA VENTA
+    // ==========================================
+    public async Task<VentaDetalleDto?> ObtenerAsync(int id, string? usuarioId)
+    {
+        var venta = await _db.Ventas
+            .AsNoTracking()
+            .Where(v => v.Id == id && (usuarioId == null || v.UsuarioId == usuarioId))
+            .Select(v => new
+            {
+                v.Id,
+                v.Numero,
+                v.Fecha,
+                v.Total,
+                v.UsuarioId,
+                Lineas = v.Detalles.Select(d => new LineaVentaDto
+                {
+                    Producto = d.Producto.Nombre,
+                    Codigo = d.Producto.Codigo,
+                    Cantidad = d.Cantidad,
+                    PrecioUnitario = d.PrecioUnitario,
+                    Subtotal = d.Subtotal
+                }).ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (venta == null)
+        {
+            return null;
+        }
+
+        var nombres = await NombresDeUsuariosAsync(new List<string> { venta.UsuarioId });
+
+        return new VentaDetalleDto
+        {
+            Id = venta.Id,
+            Numero = venta.Numero,
+            Fecha = venta.Fecha,
+            Total = venta.Total,
+            Vendedor = nombres.GetValueOrDefault(venta.UsuarioId, "—"),
+            Lineas = venta.Lineas
+        };
+    }
+
+    // ==========================================
+    // AYUDA: nombres de los vendedores
+    // ==========================================
+    private async Task<Dictionary<string, string>> NombresDeUsuariosAsync(List<string> ids)
+    {
+        return await _db.Users
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.Nombre);
+    }
+}

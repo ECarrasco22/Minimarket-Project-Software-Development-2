@@ -8,7 +8,7 @@ namespace MiniMarket.Application.Interfaces
     public interface IProductoService
     {
         // Sin costo. Lo usan el Caja y, más adelante, el buscador de Ventas
-        Task<List<ProductoDto>> ListarAsync(string? busqueda, int? categoriaId, bool soloActivos);
+        Task<List<ProductoDto>> ListarAsync(string? busqueda, int? categoriaId, bool soloActivos, int? limite = null);
 
         // Con costo. Solo para pantallas de Admin
         Task<List<ProductoAdminDto>> ListarAdminAsync(string? busqueda, int? categoriaId);

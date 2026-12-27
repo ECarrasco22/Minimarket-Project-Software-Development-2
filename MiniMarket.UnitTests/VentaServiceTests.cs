@@ -1,0 +1,260 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using MiniMarket.Application.Models;
+using MiniMarket.Domain.Enums;
+using MiniMarket.Infrastructure.Persistence;
+using MiniMarket.Infrastructure.Services;
+
+namespace MiniMarket.UnitTests;
+
+public class VentaServiceTests
+{
+    private AppDbContext CrearContexto(string baseDatos, int? tiendaId)
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(baseDatos)
+            .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning))
+            .Options;
+
+        return new AppDbContext(options, new FakeTenant { TiendaId = tiendaId });
+    }
+
+    // Crea un producto con ProductoService y devuelve su Id
+    private async Task<int> CrearProductoAsync(AppDbContext ctx, string nombre, decimal precio, int stock)
+    {
+        await new ProductoService(ctx).CrearAsync(new ProductoGuardarDto
+        {
+            Nombre = nombre,
+            PrecioVenta = precio,
+            CostoCompra = precio / 2,
+            StockInicial = stock
+        }, "usuario-1");
+
+        return ctx.Productos.Single(p => p.Nombre == nombre).Id;
+    }
+
+    private static List<ItemVentaDto> Items(int productoId, int cantidad)
+        => new() { new ItemVentaDto { ProductoId = productoId, Cantidad = cantidad } };
+
+    // Las pruebas van aquí
+
+    [Fact]
+    public async Task Venta_descuenta_stock_y_registra_movimiento()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+        var servicio = new VentaService(ctx);
+
+        var resultado = await servicio.ConfirmarAsync(Items(productoId, 3), "usuario-1");
+
+        Assert.True(resultado.Exitoso);
+        Assert.Equal(1, resultado.Numero);
+        Assert.Equal(150, resultado.Total);
+
+        Assert.Equal(7, ctx.Productos.Single().StockActual);
+
+        var detalle = ctx.DetallesVenta.Single();
+        Assert.Equal(3, detalle.Cantidad);
+        Assert.Equal(50, detalle.PrecioUnitario);
+        Assert.Equal(150, detalle.Subtotal);
+
+        var movimiento = ctx.MovimientosInventario.Single(m => m.Tipo == TipoMovimiento.Venta);
+        Assert.Equal(-3, movimiento.Cantidad);
+        Assert.Equal(7, movimiento.StockResultante);
+        Assert.Equal(resultado.VentaId, movimiento.VentaId);
+    }
+
+    [Fact]
+    public async Task No_permite_vender_mas_que_el_stock()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 5);
+        var servicio = new VentaService(ctx);
+
+        var resultado = await servicio.ConfirmarAsync(Items(productoId, 6), "usuario-1");
+
+        Assert.False(resultado.Exitoso);
+        Assert.Contains("Stock insuficiente", resultado.Errores[0]);
+        Assert.Equal(5, ctx.Productos.Single().StockActual);
+        Assert.Empty(ctx.Ventas.ToList());
+    }
+
+    [Fact]
+    public async Task Numero_de_venta_es_consecutivo_por_tienda()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using (var ctx1 = CrearContexto(db, 1))
+        {
+            var productoId = await CrearProductoAsync(ctx1, "Arroz", 50, 10);
+            var servicio = new VentaService(ctx1);
+
+            var primera = await servicio.ConfirmarAsync(Items(productoId, 1), "usuario-1");
+            var segunda = await servicio.ConfirmarAsync(Items(productoId, 1), "usuario-1");
+
+            Assert.Equal(1, primera.Numero);
+            Assert.Equal(2, segunda.Numero);
+        }
+
+        using (var ctx2 = CrearContexto(db, 2))
+        {
+            var productoId = await CrearProductoAsync(ctx2, "Leche", 40, 10);
+
+            var venta = await new VentaService(ctx2).ConfirmarAsync(Items(productoId, 1), "usuario-2");
+
+            Assert.Equal(1, venta.Numero);
+        }
+    }
+
+    [Fact]
+    public async Task No_vende_productos_de_otra_tienda()
+    {
+        var db = Guid.NewGuid().ToString();
+        int productoId;
+
+        using (var ctx1 = CrearContexto(db, 1))
+        {
+            productoId = await CrearProductoAsync(ctx1, "Arroz", 50, 10);
+        }
+
+        using (var ctx2 = CrearContexto(db, 2))
+        {
+            var resultado = await new VentaService(ctx2).ConfirmarAsync(Items(productoId, 1), "usuario-2");
+
+            Assert.False(resultado.Exitoso);
+        }
+
+        using (var lectura = CrearContexto(db, 1))
+        {
+            Assert.Equal(10, lectura.Productos.Single().StockActual);
+            Assert.Empty(lectura.Ventas.ToList());
+        }
+    }
+
+    [Fact]
+    public async Task El_precio_de_la_venta_no_cambia_si_cambia_el_producto()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+
+        await new VentaService(ctx).ConfirmarAsync(Items(productoId, 2), "usuario-1");
+
+        await new ProductoService(ctx).ActualizarAsync(productoId, new ProductoGuardarDto
+        {
+            Nombre = "Arroz",
+            PrecioVenta = 80,
+            CostoCompra = 30
+        });
+
+        Assert.Equal(80, ctx.Productos.Single().PrecioVenta);
+        Assert.Equal(50, ctx.DetallesVenta.Single().PrecioUnitario);
+    }
+
+    [Fact]
+    public async Task Caja_solo_ve_sus_ventas()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+        var servicio = new VentaService(ctx);
+
+        await servicio.ConfirmarAsync(Items(productoId, 1), "usuario-1");
+        await servicio.ConfirmarAsync(Items(productoId, 1), "usuario-2");
+
+        var propias = await servicio.ListarAsync("usuario-1");
+        var todas = await servicio.ListarAsync(null);
+
+        Assert.Single(propias);
+        Assert.Equal(2, todas.Count);
+
+        var ventaAjena = ctx.Ventas.Single(v => v.UsuarioId == "usuario-2");
+
+        Assert.Null(await servicio.ObtenerAsync(ventaAjena.Id, "usuario-1"));
+        Assert.NotNull(await servicio.ObtenerAsync(ventaAjena.Id, null));
+    }
+
+    [Fact]
+    public async Task Rechaza_productos_inactivos()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+
+        // 1. Desactivar el producto
+        await new ProductoService(ctx).CambiarEstadoAsync(productoId, false);
+
+        // 2. Intentar venderlo
+        var resultado = await new VentaService(ctx).ConfirmarAsync(Items(productoId, 1), "usuario-1");
+
+        // 3. Debe fallar y no tocar nada
+        Assert.False(resultado.Exitoso);
+        Assert.Contains("inactivo", resultado.Errores[0]);
+        Assert.Equal(10, ctx.Productos.Single().StockActual);
+        Assert.Empty(ctx.Ventas.ToList());
+    }
+
+    [Fact]
+    public async Task Une_lineas_repetidas()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+
+        // El mismo producto llega en dos líneas: 2 + 3
+        var items = new List<ItemVentaDto>
+    {
+        new ItemVentaDto { ProductoId = productoId, Cantidad = 2 },
+        new ItemVentaDto { ProductoId = productoId, Cantidad = 3 }
+    };
+
+        var resultado = await new VentaService(ctx).ConfirmarAsync(items, "usuario-1");
+
+        Assert.True(resultado.Exitoso);
+        Assert.Equal(250, resultado.Total);
+
+        // Se vendieron 5 en total
+        Assert.Equal(5, ctx.Productos.Single().StockActual);
+
+        // Una sola línea de detalle, con la suma
+        var detalle = ctx.DetallesVenta.Single();
+        Assert.Equal(5, detalle.Cantidad);
+        Assert.Equal(250, detalle.Subtotal);
+
+        // Y un solo movimiento de inventario
+        var movimiento = ctx.MovimientosInventario.Single(m => m.Tipo == TipoMovimiento.Venta);
+        Assert.Equal(-5, movimiento.Cantidad);
+        Assert.Equal(5, movimiento.StockResultante);
+    }
+
+    [Fact]
+    public async Task No_permite_lineas_repetidas_que_superen_el_stock()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 4);
+
+        // Cada línea por separado cabe (3 <= 4), pero juntas suman 6
+        var items = new List<ItemVentaDto>
+    {
+        new ItemVentaDto { ProductoId = productoId, Cantidad = 3 },
+        new ItemVentaDto { ProductoId = productoId, Cantidad = 3 }
+    };
+
+        var resultado = await new VentaService(ctx).ConfirmarAsync(items, "usuario-1");
+
+        Assert.False(resultado.Exitoso);
+        Assert.Contains("Stock insuficiente", resultado.Errores[0]);
+        Assert.Equal(4, ctx.Productos.Single().StockActual);
+        Assert.Empty(ctx.Ventas.ToList());
+    }
+}

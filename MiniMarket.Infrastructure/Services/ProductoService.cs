@@ -80,7 +80,7 @@ public class ProductoService : IProductoService
     // LISTAR SIN COSTO (Caja)
     // ==========================================
     public async Task<List<ProductoDto>> ListarAsync(
-        string? busqueda, int? categoriaId, bool soloActivos)
+     string? busqueda, int? categoriaId, bool soloActivos, int? limite = null)
     {
         var consulta = Filtrar(busqueda, categoriaId);
 
@@ -89,8 +89,14 @@ public class ProductoService : IProductoService
             consulta = consulta.Where(p => p.Activo);
         }
 
+        consulta = consulta.OrderBy(p => p.Nombre);
+
+        if (limite.HasValue)
+        {
+            consulta = consulta.Take(limite.Value);
+        }
+
         return await consulta
-            .OrderBy(p => p.Nombre)
             .Select(p => new ProductoDto
             {
                 Id = p.Id,

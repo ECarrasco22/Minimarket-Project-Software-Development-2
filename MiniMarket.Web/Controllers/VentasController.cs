@@ -1,0 +1,102 @@
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MiniMarket.Application.Constants;
+using MiniMarket.Application.Interfaces;
+using MiniMarket.Application.Models;
+
+namespace MiniMarket.Web.Controllers;
+
+[Authorize]
+public class VentasController : Controller
+{
+    private readonly IVentaService _ventas;
+    private readonly IProductoService _productos;
+
+    public VentasController(IVentaService ventas, IProductoService productos)
+    {
+        _ventas = ventas;
+        _productos = productos;
+    }
+
+    private string UsuarioActualId =>
+        User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
+    // Admin: null (ve todas). Caja: su propio Id (ve solo las suyas)
+    private string? FiltroUsuario =>
+        User.IsInRole(Roles.Admin) ? null : UsuarioActualId;
+
+    // ==========================================
+    // HISTORIAL
+    // ==========================================
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var lista = await _ventas.ListarAsync(FiltroUsuario);
+        return View(lista);
+    }
+
+    // ==========================================
+    // PANTALLA DE NUEVA VENTA
+    // ==========================================
+    [HttpGet]
+    public IActionResult Nueva()
+    {
+        return View();
+    }
+
+    // El buscador del carrito. Usa ProductoDto, que NO tiene costo
+    [HttpGet]
+    public async Task<IActionResult> BuscarProductos(string? q)
+    {
+        var lista = await _productos.ListarAsync(q, null, soloActivos: true, limite: 20);
+
+        return Json(lista.Select(p => new
+        {
+            p.Id,
+            p.Codigo,
+            p.Nombre,
+            p.PrecioVenta,
+            p.StockActual
+        }));
+    }
+
+    // ==========================================
+    // CONFIRMAR (lo llama el JavaScript)
+    // ==========================================
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Confirmar([FromBody] List<ItemVentaDto>? items)
+    {
+        var resultado = await _ventas.ConfirmarAsync(items ?? new List<ItemVentaDto>(), UsuarioActualId);
+
+        if (!resultado.Exitoso)
+        {
+            return Json(new { ok = false, errores = resultado.Errores });
+        }
+
+        return Json(new
+        {
+            ok = true,
+            ventaId = resultado.VentaId,
+            numero = resultado.Numero,
+            total = resultado.Total
+        });
+    }
+
+    // ==========================================
+    // DETALLE (se carga dentro de una ventana modal)
+    // ==========================================
+    [HttpGet]
+    public async Task<IActionResult> Detalle(int id)
+    {
+        var venta = await _ventas.ObtenerAsync(id, FiltroUsuario);
+
+        if (venta == null)
+        {
+            return NotFound();
+        }
+
+        return PartialView("_Detalle", venta);
+    }
+}
