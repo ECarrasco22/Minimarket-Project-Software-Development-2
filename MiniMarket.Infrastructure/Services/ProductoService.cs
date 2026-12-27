@@ -115,10 +115,24 @@ public class ProductoService : IProductoService
     // ==========================================
     // LISTAR CON COSTO (Admin)
     // ==========================================
-    public async Task<List<ProductoAdminDto>> ListarAdminAsync(string? busqueda, int? categoriaId)
+    public async Task<List<ProductoAdminDto>> ListarAdminAsync(
+     string? busqueda, int? categoriaId, bool soloActivos = false, int? limite = null)
     {
-        return await Filtrar(busqueda, categoriaId)
-            .OrderBy(p => p.Nombre)
+        var consulta = Filtrar(busqueda, categoriaId);
+
+        if (soloActivos)
+        {
+            consulta = consulta.Where(p => p.Activo);
+        }
+
+        consulta = consulta.OrderBy(p => p.Nombre);
+
+        if (limite.HasValue)
+        {
+            consulta = consulta.Take(limite.Value);
+        }
+
+        return await consulta
             .Select(p => new ProductoAdminDto
             {
                 Id = p.Id,
@@ -203,7 +217,7 @@ public class ProductoService : IProductoService
         }
 
         await _db.SaveChangesAsync();
-        return ResultadoOperacion.Ok();
+        return ResultadoOperacion.Ok(producto.Id);
     }
 
     // ==========================================

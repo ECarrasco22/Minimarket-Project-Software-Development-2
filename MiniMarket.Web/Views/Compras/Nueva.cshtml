@@ -1,0 +1,143 @@
+﻿@using MiniMarket.Application.Models
+@model List<SuplidorDto>
+@{
+    ViewData["Title"] = "Nueva compra";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Nueva compra</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Ver historial</a>
+</div>
+
+<div id="mensaje"></div>
+
+<div id="pos"
+     data-buscar-url="@Url.Action("BuscarProductos", "Compras")"
+     data-confirmar-url="@Url.Action("Confirmar", "Compras")"
+     data-crear-producto-url="@Url.Action("CrearProducto", "Compras")">
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="suplidor" class="form-label">Suplidor</label>
+                    <select id="suplidor" class="form-select">
+                        @foreach (var s in Model)
+                        {
+                            <option value="@s.Id">@s.Nombre</option>
+                        }
+                        <option value="">Otro (escribir el nombre)</option>
+                    </select>
+                    <div class="form-text">
+                        ¿No está en la lista? <a asp-controller="Suplidores" asp-action="Crear" target="_blank">Crear suplidor</a>
+                    </div>
+                </div>
+                <div class="col-md-6" id="grupoNombreSuplidor">
+                    <label for="nombreSuplidor" class="form-label">Nombre del suplidor</label>
+                    <input type="text" id="nombreSuplidor" class="form-control" maxlength="150" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="d-flex gap-2 mb-3">
+                <input type="text" id="buscador" class="form-control"
+                       placeholder="Buscar por nombre o código" autocomplete="off" />
+                <button type="button" id="btnNuevoProducto" class="btn btn-outline-primary text-nowrap">
+                    Producto nuevo
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-end">Costo</th>
+                            <th class="text-end">Stock</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultados"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Productos de la compra</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th style="width: 90px;">Cant.</th>
+                                <th style="width: 120px;">Costo</th>
+                                <th class="text-end">Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="carrito"></tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between fs-5 mb-3">
+                        <strong>Total</strong>
+                        <strong id="total">0.00</strong>
+                    </div>
+                    <button type="button" id="btnConfirmar" class="btn btn-success w-100" disabled>
+                        Confirmar compra
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalProducto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Producto nuevo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="errorProducto"></div>
+
+                <div class="mb-3">
+                    <label for="npCodigo" class="form-label">Código (opcional)</label>
+                    <input type="text" id="npCodigo" class="form-control" maxlength="50" />
+                </div>
+                <div class="mb-3">
+                    <label for="npNombre" class="form-label">Nombre</label>
+                    <input type="text" id="npNombre" class="form-control" maxlength="150" />
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label for="npPrecio" class="form-label">Precio de venta</label>
+                        <input type="number" id="npPrecio" step="0.01" min="0.01" class="form-control" />
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label for="npCosto" class="form-label">Costo de compra</label>
+                        <input type="number" id="npCosto" step="0.01" min="0.01" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-text">
+                    El producto se crea con stock 0. El stock entra al confirmar la compra.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnCrearProducto" class="btn btn-primary">Crear y agregar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="tokenForm">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+    <script src="~/js/compras-nueva.js" asp-append-version="true"></script>
+}

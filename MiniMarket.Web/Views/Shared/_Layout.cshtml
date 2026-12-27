@@ -29,14 +29,11 @@
                         @if (User.IsInRole(Roles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Suplidores" asp-action="Index">Suplidores</a>
+                                <a class="nav-link text-dark" asp-controller="Compras" asp-action="Index">Compras</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+                                <a class="nav-link text-dark" asp-controller="Suplidores" asp-action="Index">Suplidores</a>     
                             </li>
-                        }
-                        @if (User.IsInRole(Roles.Admin))
-                        {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
                             </li>
@@ -57,12 +54,6 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Categorias" asp-action="Index">Categorías</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roles.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
                             </li>
                         }
                     </ul>

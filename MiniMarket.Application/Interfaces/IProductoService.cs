@@ -11,7 +11,7 @@ namespace MiniMarket.Application.Interfaces
         Task<List<ProductoDto>> ListarAsync(string? busqueda, int? categoriaId, bool soloActivos, int? limite = null);
 
         // Con costo. Solo para pantallas de Admin
-        Task<List<ProductoAdminDto>> ListarAdminAsync(string? busqueda, int? categoriaId);
+        Task<List<ProductoAdminDto>> ListarAdminAsync(string? busqueda, int? categoriaId, bool soloActivos = false, int? limite = null);
         Task<ProductoAdminDto?> ObtenerAdminAsync(int id);
 
         Task<ResultadoOperacion> CrearAsync(ProductoGuardarDto datos, string usuarioId);
