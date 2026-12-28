@@ -1,94 +1,119 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var conSesion = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole(Roles.Admin);
+    var tienda = User.FindFirst(AppClaims.TiendaNombre)?.Value ?? "MiniMarket";
+    var usuario = User.FindFirst(AppClaims.UsuarioNombre)?.Value ?? User.Identity?.Name;
+
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var vendiendo = controlador == "Ventas" && accion == "Nueva";
+
+    // Archivo con los dibujos del menú. Cada dibujo se pide por su nombre: iconos.svg#ventas
+    var iconos = Url.Content("~/img/iconos.svg");
+
+    // Opciones del menú: controlador, acción, texto, icono y si está activa
+    var menu = new List<(string Controlador, string Accion, string Texto, string Icono, bool Activa)>
+    {
+        ("Home", "Index", "Inicio", "inicio", controlador == "Home"),
+        ("Ventas", "Nueva", "Vender", "vender", vendiendo),
+        ("Ventas", "Index", "Ventas", "ventas", controlador == "Ventas" && !vendiendo),
+        ("Inventario", "Index", "Inventario", "inventario", controlador == "Inventario"),
+        ("Productos", "Index", "Productos", "productos", controlador == "Productos"),
+        ("Categorias", "Index", "Categorías", "categorias", controlador == "Categorias")
+    };
+
+    if (esAdmin)
+    {
+        menu.Add(("Compras", "Index", "Compras", "compras", controlador == "Compras"));
+        menu.Add(("Suplidores", "Index", "Suplidores", "suplidores", controlador == "Suplidores"));
+        menu.Add(("Usuarios", "Index", "Usuarios", "usuarios", controlador == "Usuarios"));
+    }
+}
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MiniMarket.Web</title>
+    <meta name="theme-color" content="#12372A" />
+    <title>@ViewData["Title"] - @tienda</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/MiniMarket.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MiniMarket.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Inicio</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Ventas" asp-action="Index">Ventas</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Inventario" asp-action="Index">Inventario</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Productos" asp-action="Index">Productos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Categorias" asp-action="Index">Categorías</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roles.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Compras" asp-action="Index">Compras</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Suplidores" asp-action="Index">Suplidores</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
-                            </li>
-                        }
-                    </ul>
-
-                    @if (User.Identity?.IsAuthenticated == true)
+<body class="@(conSesion ? "con-menu" : "sin-sesion")">
+    @if (conSesion)
+    {
+        <nav id="menu" class="menu offcanvas-lg offcanvas-start" tabindex="-1" aria-label="Menú principal">
+            <div class="offcanvas-header d-lg-none">
+                <span class="menu-titulo">@tienda</span>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                        data-bs-target="#menu" aria-label="Cerrar menú"></button>
+            </div>
+            <div class="offcanvas-body d-block">
+                <ul class="menu-enlaces">
+                    @foreach (var opcion in menu)
                     {
-                        <span class="navbar-text me-3">@User.Identity.Name</span>
-                        <form asp-controller="Cuenta" asp-action="Logout" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
-                        </form>
+                        <li>
+                            <a asp-controller="@opcion.Controlador" asp-action="@opcion.Accion"
+                               class="menu-enlace @(opcion.Activa ? "activo" : "")"
+                               aria-current="@(opcion.Activa ? "page" : null)">
+                                <svg class="icono" aria-hidden="true"><use href="@(iconos)#@(opcion.Icono)"></use></svg>
+                                @opcion.Texto
+                            </a>
+                        </li>
                     }
-                </div>
+                </ul>
             </div>
         </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @if (TempData["Exito"] is string mensajeExito)
-            {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @mensajeExito
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-                </div>
-            }
-            @if (TempData["Error"] is string mensajeError)
-            {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    @mensajeError
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-                </div>
-            }
 
-            @RenderBody()
-        </main>
-    </div>
+        <header class="barra">
+            <button type="button" class="barra-boton d-lg-none" data-bs-toggle="offcanvas"
+                    data-bs-target="#menu" aria-controls="menu" aria-label="Abrir menú">
+                <svg class="icono" aria-hidden="true"><use href="@(iconos)#menu"></use></svg>
+            </button>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MiniMarket.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+            <span class="barra-tienda">@tienda</span>
+
+            <div class="dropdown">
+                <button type="button" class="barra-boton" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="Cuenta de @usuario">
+                    <svg class="icono" aria-hidden="true"><use href="@(iconos)#cuenta"></use></svg>
+                    <span class="d-none d-lg-inline">@usuario</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end p-3">
+                    <div class="fw-semibold">@usuario</div>
+                    <div class="text-muted small mb-3">@User.Identity?.Name</div>
+                    <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-outline-secondary w-100">Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+    }
+    else
+    {
+        <header class="marca">MiniMarket</header>
+    }
+
+    <main class="contenido">
+        @if (TempData["Exito"] is string mensajeExito)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @mensajeExito
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string mensajeError)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @mensajeError
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

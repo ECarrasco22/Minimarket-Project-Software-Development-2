@@ -9,91 +9,65 @@
     <a asp-action="Index" class="btn btn-outline-secondary">Ver historial</a>
 </div>
 
-<div id="mensaje"></div>
+<div id="mensaje" aria-live="polite"></div>
 
-<div id="pos"
+<div id="pos" class="pos"
      data-buscar-url="@Url.Action("BuscarProductos", "Compras")"
      data-confirmar-url="@Url.Action("Confirmar", "Compras")"
      data-crear-producto-url="@Url.Action("CrearProducto", "Compras")">
 
-    <div class="card mb-3">
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="suplidor" class="form-label">Suplidor</label>
-                    <select id="suplidor" class="form-select">
-                        @foreach (var s in Model)
-                        {
-                            <option value="@s.Id">@s.Nombre</option>
-                        }
-                        <option value="">Otro (escribir el nombre)</option>
-                    </select>
-                    <div class="form-text">
-                        ¿No está en la lista? <a asp-controller="Suplidores" asp-action="Crear" target="_blank">Crear suplidor</a>
-                    </div>
-                </div>
-                <div class="col-md-6" id="grupoNombreSuplidor">
-                    <label for="nombreSuplidor" class="form-label">Nombre del suplidor</label>
-                    <input type="text" id="nombreSuplidor" class="form-control" maxlength="150" />
+    <section aria-label="Suplidor y productos">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label for="suplidor" class="form-label">Suplidor</label>
+                <select id="suplidor" class="form-select">
+                    @foreach (var s in Model)
+                    {
+                        <option value="@s.Id">@s.Nombre</option>
+                    }
+                    <option value="">Otro (escribir el nombre)</option>
+                </select>
+                <div class="form-text">
+                    ¿No está en la lista? <a asp-controller="Suplidores" asp-action="Crear" target="_blank">Crear suplidor</a>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <div class="row g-3">
-        <div class="col-lg-6">
-            <div class="d-flex gap-2 mb-3">
-                <input type="text" id="buscador" class="form-control"
-                       placeholder="Buscar por nombre o código" autocomplete="off" />
-                <button type="button" id="btnNuevoProducto" class="btn btn-outline-primary text-nowrap">
-                    Producto nuevo
-                </button>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th class="text-end">Costo</th>
-                            <th class="text-end">Stock</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultados"></tbody>
-                </table>
+            <div class="col-md-6" id="grupoNombreSuplidor">
+                <label for="nombreSuplidor" class="form-label">Nombre del suplidor</label>
+                <input type="text" id="nombreSuplidor" class="form-control" maxlength="150" />
             </div>
         </div>
 
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header">Productos de la compra</div>
-                <div class="card-body p-0">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th>Producto</th>
-                                <th style="width: 90px;">Cant.</th>
-                                <th style="width: 120px;">Costo</th>
-                                <th class="text-end">Subtotal</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="carrito"></tbody>
-                    </table>
-                </div>
-                <div class="card-footer">
-                    <div class="d-flex justify-content-between fs-5 mb-3">
-                        <strong>Total</strong>
-                        <strong id="total">0.00</strong>
-                    </div>
-                    <button type="button" id="btnConfirmar" class="btn btn-success w-100" disabled>
-                        Confirmar compra
-                    </button>
-                </div>
-            </div>
+        <div class="d-flex gap-2">
+            <input type="search" id="buscador" class="form-control buscador"
+                   placeholder="Buscar por nombre o código" aria-label="Buscar por nombre o código"
+                   autocomplete="off" />
+            <button type="button" id="btnNuevoProducto" class="btn btn-outline-primary text-nowrap">
+                Producto nuevo
+            </button>
         </div>
-    </div>
+
+        <div id="resultados" class="productos"></div>
+    </section>
+
+    <section class="carrito" aria-label="Productos de la compra">
+        <div id="listaCarrito" class="panel carrito-lista">
+            <h2 class="h5">Productos de la compra</h2>
+            <div id="carrito"></div>
+        </div>
+
+        <div class="cobro">
+            <div class="total total-compra">
+                <span class="total-nombre">
+                    Total
+                    <a href="#listaCarrito" id="verCarrito" class="d-block d-lg-none small text-reset" hidden></a>
+                </span>
+                <span class="total-valor cifra"><small>RD$</small><span id="total">0.00</span></span>
+            </div>
+            <button type="button" id="btnConfirmar" class="btn btn-primary btn-cobrar w-100" disabled>
+                Confirmar compra
+            </button>
+        </div>
+    </section>
 </div>
 
 <div class="modal fade" id="modalProducto" tabindex="-1" aria-hidden="true">

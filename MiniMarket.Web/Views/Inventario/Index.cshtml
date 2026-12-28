@@ -46,12 +46,12 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>Código</th>
+                    <th class="d-none d-md-table-cell">Código</th>
                     <th>Producto</th>
-                    <th>Categoría</th>
+                    <th class="d-none d-md-table-cell">Categoría</th>
                     <th class="text-end">Stock</th>
                     <th class="text-end">Mínimo</th>
                     <th>Estado</th>
@@ -65,23 +65,23 @@ else
                 @foreach (var p in Model)
                 {
                     <tr>
-                        <td>@p.Codigo</td>
+                        <td class="d-none d-md-table-cell">@p.Codigo</td>
                         <td>@p.Nombre</td>
-                        <td>@p.CategoriaNombre</td>
+                        <td class="d-none d-md-table-cell">@p.CategoriaNombre</td>
                         <td class="text-end">@p.StockActual</td>
                         <td class="text-end">@p.StockMinimo</td>
                         <td>
                             @if (p.StockActual == 0)
                             {
-                                <span class="badge bg-danger">Agotado</span>
+                                <span class="estado estado-agotado">Agotado</span>
                             }
                             else if (p.StockBajo)
                             {
-                                <span class="badge bg-warning text-dark">Bajo</span>
+                                <span class="estado estado-bajo">Bajo</span>
                             }
                             else
                             {
-                                <span class="badge bg-success">Normal</span>
+                                <span class="estado">Normal</span>
                             }
                         </td>
                         @if (esAdmin)

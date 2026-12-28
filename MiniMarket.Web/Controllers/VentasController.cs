@@ -57,7 +57,8 @@ public class VentasController : Controller
             p.Codigo,
             p.Nombre,
             p.PrecioVenta,
-            p.StockActual
+            p.StockActual,
+            p.StockBajo
         }));
     }
 

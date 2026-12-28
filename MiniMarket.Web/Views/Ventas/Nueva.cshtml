@@ -7,58 +7,39 @@
     <a asp-action="Index" class="btn btn-outline-secondary">Ver historial</a>
 </div>
 
-<div id="mensaje"></div>
+<div id="mensaje" aria-live="polite"></div>
 
-<div id="pos" class="row g-3"
+<div id="pos" class="pos"
      data-buscar-url="@Url.Action("BuscarProductos", "Ventas")"
      data-confirmar-url="@Url.Action("Confirmar", "Ventas")">
 
-    <div class="col-lg-6">
-        <input type="text" id="buscador" class="form-control mb-3"
-               placeholder="Buscar por nombre o código" autocomplete="off" autofocus />
+    <section aria-label="Productos">
+        <input type="search" id="buscador" class="form-control buscador"
+               placeholder="Buscar por nombre o código" aria-label="Buscar por nombre o código"
+               autocomplete="off" autofocus />
 
-        <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th class="text-end">Precio</th>
-                        <th class="text-end">Stock</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody id="resultados"></tbody>
-            </table>
-        </div>
-    </div>
+        <div id="resultados" class="productos"></div>
+    </section>
 
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header">Carrito</div>
-            <div class="card-body p-0">
-                <table class="table table-sm align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th style="width: 110px;">Cant.</th>
-                            <th class="text-end">Subtotal</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="carrito"></tbody>
-                </table>
-            </div>
-            <div class="card-footer">
-                <div class="d-flex justify-content-between fs-5 mb-3">
-                    <strong>Total</strong>
-                    <strong id="total">0.00</strong>
-                </div>
-                <button type="button" id="btnConfirmar" class="btn btn-success w-100" disabled>
-                    Confirmar venta
-                </button>
-            </div>
+    <section class="carrito" aria-label="Carrito">
+        <div id="listaCarrito" class="panel carrito-lista">
+            <h2 class="h5">Carrito</h2>
+            <div id="carrito"></div>
         </div>
-    </div>
+
+        <div class="cobro">
+            <div class="total">
+                <span class="total-nombre">
+                    Total
+                    <a href="#listaCarrito" id="verCarrito" class="d-block d-lg-none small text-reset" hidden></a>
+                </span>
+                <span class="total-valor cifra"><small>RD$</small><span id="total">0.00</span></span>
+            </div>
+            <button type="button" id="btnConfirmar" class="btn btn-primary btn-cobrar w-100" disabled>
+                Confirmar venta
+            </button>
+        </div>
+    </section>
 </div>
 
 <form id="tokenForm">@Html.AntiForgeryToken()</form>

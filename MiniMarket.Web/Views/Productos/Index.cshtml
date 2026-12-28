@@ -35,12 +35,12 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>Código</th>
+                    <th class="d-none d-md-table-cell">Código</th>
                     <th>Nombre</th>
-                    <th>Categoría</th>
+                    <th class="d-none d-md-table-cell">Categoría</th>
                     <th class="text-end">Precio</th>
                     <th class="text-end">Costo</th>
                     <th class="text-end">Stock</th>
@@ -52,26 +52,26 @@ else
                 @foreach (var p in Model)
                 {
                     <tr>
-                        <td>@p.Codigo</td>
+                        <td class="d-none d-md-table-cell">@p.Codigo</td>
                         <td>@p.Nombre</td>
-                        <td>@p.CategoriaNombre</td>
+                        <td class="d-none d-md-table-cell">@p.CategoriaNombre</td>
                         <td class="text-end">@p.PrecioVenta.ToString("N2")</td>
                         <td class="text-end">@p.CostoCompra.ToString("N2")</td>
                         <td class="text-end">
                             @p.StockActual
                             @if (p.StockBajo)
                             {
-                                <span class="badge bg-danger ms-1">Bajo</span>
+                                <span class="estado estado-bajo ms-1">Bajo</span>
                             }
                         </td>
                         <td>
                             @if (p.Activo)
                             {
-                                <span class="badge bg-success">Activo</span>
+                                <span class="estado">Activo</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">Inactivo</span>
+                                <span class="estado estado-inactivo">Inactivo</span>
                             }
                         </td>
                         <td class="text-end text-nowrap">

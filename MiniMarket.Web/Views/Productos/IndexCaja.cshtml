@@ -32,12 +32,12 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>Código</th>
+                    <th class="d-none d-md-table-cell">Código</th>
                     <th>Nombre</th>
-                    <th>Categoría</th>
+                    <th class="d-none d-md-table-cell">Categoría</th>
                     <th class="text-end">Precio</th>
                     <th class="text-end">Stock</th>
                 </tr>
@@ -46,15 +46,15 @@ else
                 @foreach (var p in Model)
                 {
                     <tr>
-                        <td>@p.Codigo</td>
+                        <td class="d-none d-md-table-cell">@p.Codigo</td>
                         <td>@p.Nombre</td>
-                        <td>@p.CategoriaNombre</td>
+                        <td class="d-none d-md-table-cell">@p.CategoriaNombre</td>
                         <td class="text-end">@p.PrecioVenta.ToString("N2")</td>
                         <td class="text-end">
                             @p.StockActual
                             @if (p.StockBajo)
                             {
-                                <span class="badge bg-danger ms-1">Bajo</span>
+                                <span class="estado estado-bajo ms-1">Bajo</span>
                             }
                         </td>
                     </tr>

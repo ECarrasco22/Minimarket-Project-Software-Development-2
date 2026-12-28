@@ -30,7 +30,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table align-middle">
             <thead>
                 <tr>
                     <th>Nombre</th>
@@ -52,11 +52,11 @@ else
                         <td>
                             @if (s.Activo)
                             {
-                                <span class="badge bg-success">Activo</span>
+                                <span class="estado">Activo</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">Inactivo</span>
+                                <span class="estado estado-inactivo">Inactivo</span>
                             }
                         </td>
                         <td class="text-end text-nowrap">

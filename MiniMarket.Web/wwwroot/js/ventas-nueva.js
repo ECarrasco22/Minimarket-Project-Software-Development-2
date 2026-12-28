@@ -10,8 +10,10 @@
     const totalEl = document.getElementById('total');
     const btnConfirmar = document.getElementById('btnConfirmar');
     const mensaje = document.getElementById('mensaje');
+    const verCarrito = document.getElementById('verCarrito');
 
-    let carrito = [];   // cada ítem: { id, nombre, precio, stock, cantidad }
+    let carrito = [];     // cada ítem: { id, nombre, precio, stock, cantidad }
+    let productos = [];   // la última lista que devolvió el buscador
     let temporizador = null;
 
     // ---------- Ayudas ----------
@@ -30,6 +32,8 @@
         mensaje.innerHTML =
             '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' + html +
             '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>';
+        // Si la página está bajada, sube hasta donde se vea el mensaje
+        mensaje.scrollIntoView({ block: 'nearest' });
     }
 
     // ---------- Buscador ----------
@@ -38,41 +42,51 @@
         try {
             const resp = await fetch(urlBuscar + '?q=' + encodeURIComponent(q));
             if (!resp.ok) throw new Error();
-            pintarResultados(await resp.json());
+            productos = await resp.json();
+            pintarResultados();
         } catch {
-            resultados.innerHTML =
-                '<tr><td colspan="4" class="text-danger">No se pudo buscar. Recarga la página.</td></tr>';
+            resultados.innerHTML = '<p class="text-danger">No se pudo buscar. Recarga la página.</p>';
         }
     }
 
-    function pintarResultados(productos) {
+    // Texto del stock: solo lleva color cuando hay que prestarle atención
+    function textoStock(p) {
+        if (p.stockActual <= 0) return '<span class="agotado">Agotado</span>';
+        if (p.stockBajo) {
+            return '<span class="bajo">' + (p.stockActual === 1 ? 'Queda 1' : 'Quedan ' + p.stockActual) + '</span>';
+        }
+        return '<span>Stock: ' + p.stockActual + '</span>';
+    }
+
+    // Dibuja una tarjeta por producto. Tocar la tarjeta lo agrega al carrito
+    function pintarResultados() {
         if (productos.length === 0) {
-            resultados.innerHTML = '<tr><td colspan="4" class="text-muted">No hay registros.</td></tr>';
+            resultados.innerHTML =
+                '<p class="text-muted">Ningún producto coincide. Prueba con otro nombre o código.</p>';
             return;
         }
 
         resultados.innerHTML = '';
 
         productos.forEach(function (p) {
-            const agotado = p.stockActual <= 0;
-            const fila = document.createElement('tr');
+            const enCarrito = carrito.find(function (i) { return i.id === p.id; });
 
-            fila.innerHTML =
-                '<td>' + esc(p.nombre) +
-                (p.codigo ? '<br><small class="text-muted">' + esc(p.codigo) + '</small>' : '') + '</td>' +
-                '<td class="text-end">' + dinero(p.precioVenta) + '</td>' +
-                '<td class="text-end">' + p.stockActual + '</td>' +
-                '<td class="text-end"></td>';
+            const tarjeta = document.createElement('button');
+            tarjeta.type = 'button';
+            tarjeta.className = 'producto' + (enCarrito ? ' en-carrito' : '');
+            tarjeta.disabled = p.stockActual <= 0;
+            tarjeta.dataset.id = p.id;
 
-            const boton = document.createElement('button');
-            boton.type = 'button';
-            boton.className = 'btn btn-sm btn-outline-primary';
-            boton.textContent = agotado ? 'Agotado' : 'Agregar';
-            boton.disabled = agotado;
-            boton.addEventListener('click', function () { agregar(p); });
+            tarjeta.innerHTML =
+                '<span class="producto-nombre">' + esc(p.nombre) + '</span>' +
+                (p.codigo ? '<span class="producto-codigo">' + esc(p.codigo) + '</span>' : '') +
+                '<span class="producto-precio cifra">' + dinero(p.precioVenta) + '</span>' +
+                '<span class="producto-pie">' + textoStock(p) +
+                (enCarrito ? '<span class="agregado">' + enCarrito.cantidad + ' en carrito</span>' : '') +
+                '</span>';
 
-            fila.lastElementChild.appendChild(boton);
-            resultados.appendChild(fila);
+            tarjeta.addEventListener('click', function () { agregar(p); });
+            resultados.appendChild(tarjeta);
         });
     }
 
@@ -90,49 +104,91 @@
             carrito.push({ id: p.id, nombre: p.nombre, precio: p.precioVenta, stock: p.stockActual, cantidad: 1 });
         }
 
+        actualizar();
+
+        // Al redibujar se pierde el foco: se devuelve a la misma tarjeta
+        const tarjeta = resultados.querySelector('[data-id="' + p.id + '"]');
+        if (tarjeta) tarjeta.focus({ preventScroll: true });
+    }
+
+    function cambiarCantidad(item, valor) {
+        if (isNaN(valor) || valor < 1) valor = 1;
+        if (valor > item.stock) {
+            valor = item.stock;
+            mostrar('warning', 'Solo hay ' + item.stock + ' unidades de "' + esc(item.nombre) + '".');
+        }
+        item.cantidad = valor;
+        actualizar();
+    }
+
+    // Al redibujar se pierde el foco del teclado: se devuelve al botón que se usó
+    function enfocar(id, selector) {
+        const linea = cuerpoCarrito.querySelector('[data-id="' + id + '"]');
+        const boton = linea.querySelector(selector + ':not(:disabled)')
+            ?? linea.querySelector('.cantidad button:not(:disabled)');
+        if (boton) boton.focus({ preventScroll: true });
+    }
+
+    // Redibuja las dos partes: el carrito y las tarjetas (que dicen cuántos llevas)
+    function actualizar() {
         pintarCarrito();
+        pintarResultados();
     }
 
     function pintarCarrito() {
         cuerpoCarrito.innerHTML = '';
         let total = 0;
+        let articulos = 0;
 
         if (carrito.length === 0) {
             cuerpoCarrito.innerHTML =
-                '<tr><td colspan="4" class="text-muted p-3">El carrito está vacío.</td></tr>';
+                '<p class="text-muted mb-2">Toca un producto para agregarlo.</p>';
         }
 
         carrito.forEach(function (item) {
             const subtotal = item.precio * item.cantidad;
             total += subtotal;
+            articulos += item.cantidad;
 
-            const fila = document.createElement('tr');
-            fila.innerHTML =
-                '<td>' + esc(item.nombre) +
-                '<br><small class="text-muted">' + dinero(item.precio) + ' c/u</small></td>' +
-                '<td><input type="number" min="1" max="' + item.stock + '" value="' + item.cantidad +
-                '" class="form-control form-control-sm"></td>' +
-                '<td class="text-end">' + dinero(subtotal) + '</td>' +
-                '<td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" title="Quitar">&times;</button></td>';
+            const linea = document.createElement('div');
+            linea.className = 'linea';
+            linea.dataset.id = item.id;
+            linea.innerHTML =
+                '<div><div class="linea-nombre">' + esc(item.nombre) + '</div>' +
+                '<div class="linea-detalle">' + dinero(item.precio) + ' c/u</div></div>' +
+                '<div class="linea-subtotal cifra">' + dinero(subtotal) + '</div>' +
+                '<div class="cantidad">' +
+                '<button type="button" class="menos" aria-label="Quitar uno"' +
+                (item.cantidad === 1 ? ' disabled' : '') + '>&minus;</button>' +
+                '<input type="number" min="1" max="' + item.stock + '" value="' + item.cantidad +
+                '" aria-label="Cantidad de ' + esc(item.nombre) + '">' +
+                '<button type="button" class="mas" aria-label="Agregar uno"' +
+                (item.cantidad >= item.stock ? ' disabled' : '') + '>+</button></div>' +
+                '<button type="button" class="quitar" title="Quitar" aria-label="Quitar ' +
+                esc(item.nombre) + '">&times;</button>';
 
-            fila.querySelector('input').addEventListener('change', function (e) {
-                let valor = parseInt(e.target.value, 10);
-                if (isNaN(valor) || valor < 1) valor = 1;
-                if (valor > item.stock) {
-                    valor = item.stock;
-                    mostrar('warning', 'Solo hay ' + item.stock + ' unidades de "' + esc(item.nombre) + '".');
-                }
-                item.cantidad = valor;
-                pintarCarrito();
+            linea.querySelector('.menos').addEventListener('click', function () {
+                cambiarCantidad(item, item.cantidad - 1);
+                enfocar(item.id, '.menos');
             });
-
-            fila.querySelector('button').addEventListener('click', function () {
+            linea.querySelector('.mas').addEventListener('click', function () {
+                cambiarCantidad(item, item.cantidad + 1);
+                enfocar(item.id, '.mas');
+            });
+            linea.querySelector('input').addEventListener('change', function (e) {
+                cambiarCantidad(item, parseInt(e.target.value, 10));
+            });
+            linea.querySelector('.quitar').addEventListener('click', function () {
                 carrito = carrito.filter(function (i) { return i.id !== item.id; });
-                pintarCarrito();
+                actualizar();
             });
 
-            cuerpoCarrito.appendChild(fila);
+            cuerpoCarrito.appendChild(linea);
         });
+
+        // Enlace que solo se ve en el celular, junto al total
+        verCarrito.hidden = carrito.length === 0;
+        verCarrito.textContent = 'Ver carrito (' + articulos + ')';
 
         totalEl.textContent = dinero(total);
         btnConfirmar.disabled = carrito.length === 0;

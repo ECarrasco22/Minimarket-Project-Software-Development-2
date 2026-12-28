@@ -33,61 +33,63 @@
 }
 else
 {
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Productos</th>
-                @if (esAdmin)
-                {
-                    <th>Estado</th>
-                    <th></th>
-                }
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var c in Model)
-            {
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
                 <tr>
-                    <td>@c.Nombre</td>
-                    <td>@c.CantidadProductos</td>
-
+                    <th>Nombre</th>
+                    <th>Productos</th>
                     @if (esAdmin)
                     {
-                        <td>
-                            @if (c.Activo)
-                            {
-                                <span class="badge bg-success">Activa</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Inactiva</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <a asp-action="Editar" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Editar</a>
-
-                            <form asp-action="CambiarEstado" method="post" class="d-inline">
-                                <input type="hidden" name="id" value="@c.Id" />
-                                <input type="hidden" name="activo" value="@((!c.Activo).ToString().ToLower())" />
-                                <button type="submit"
-                                        class="btn btn-sm @(c.Activo ? "btn-outline-danger" : "btn-outline-success")">
-                                    @(c.Activo ? "Desactivar" : "Activar")
-                                </button>
-                            </form>
-
-                            @if (c.CantidadProductos == 0)
-                            {
-                                <form asp-action="Eliminar" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Eliminar esta categoría?');">
-                                    <input type="hidden" name="id" value="@c.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                </form>
-                            }
-                        </td>
+                        <th>Estado</th>
+                        <th></th>
                     }
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Nombre</td>
+                        <td>@c.CantidadProductos</td>
+
+                        @if (esAdmin)
+                        {
+                            <td>
+                                @if (c.Activo)
+                                {
+                                    <span class="estado">Activa</span>
+                                }
+                                else
+                                {
+                                    <span class="estado estado-inactivo">Inactiva</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Editar" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <input type="hidden" name="activo" value="@((!c.Activo).ToString().ToLower())" />
+                                    <button type="submit"
+                                            class="btn btn-sm @(c.Activo ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(c.Activo ? "Desactivar" : "Activar")
+                                    </button>
+                                </form>
+
+                                @if (c.CantidadProductos == 0)
+                                {
+                                    <form asp-action="Eliminar" method="post" class="d-inline"
+                                          onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                    </form>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

@@ -1,2 +1,13 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    // Mensajes que el navegador muestra en inglés si no los cambiamos
+    jQuery.extend(jQuery.validator.messages, {
+        required: 'Este campo es obligatorio.',
+        number: 'Escribe un número válido.',
+        min: jQuery.validator.format('Escribe un valor de {0} o más.'),
+        max: jQuery.validator.format('Escribe un valor de {0} o menos.'),
+        step: jQuery.validator.format('Usa pasos de {0}.')
+    });
+</script>

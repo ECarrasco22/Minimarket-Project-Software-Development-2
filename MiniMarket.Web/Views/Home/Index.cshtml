@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Inicio";
     var esAdmin = User.IsInRole(Roles.Admin);
+    var resumen = Model.Resumen;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -9,60 +10,31 @@
     <a asp-controller="Ventas" asp-action="Nueva" class="btn btn-primary">Nueva venta</a>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">@(esAdmin ? "Vendido hoy" : "Mis ventas de hoy")</div>
-                <div class="fs-4 fw-semibold">RD$ @Model.Resumen.TotalVentasHoy.ToString("N2")</div>
-                <div class="text-muted small">Ventas: @Model.Resumen.VentasHoy</div>
-            </div>
-        </div>
-    </div>
+<div class="inicio">
+    <section class="panel">
+        <h2 class="h5 mb-0">@(esAdmin ? "Vendido hoy" : "Mis ventas de hoy")</h2>
+        <p class="dia-total cifra"><small>RD$</small>@resumen.TotalVentasHoy.ToString("N2")</p>
+        <p class="dia-detalle">
+            @(resumen.VentasHoy == 0 ? "Todavía no hay ventas hoy." : resumen.VentasHoy == 1 ? "En 1 venta." : $"En {resumen.VentasHoy} ventas.")
+            @if (resumen.TotalComprasHoy is decimal comprasHoy)
+            {
+                <span>@(comprasHoy == 0 ? "Sin compras hoy." : $"En compras salieron RD$ {comprasHoy:N2}.")</span>
+            }
+        </p>
 
-    @if (Model.Resumen.TotalComprasHoy is decimal comprasHoy)
-    {
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="text-muted small">Comprado hoy</div>
-                    <div class="fs-4 fw-semibold">RD$ @comprasHoy.ToString("N2")</div>
-                </div>
-            </div>
+        <div class="d-flex justify-content-between align-items-baseline mt-4 mb-2">
+            <h2 class="h5 mb-0">@(esAdmin ? "Últimas ventas" : "Mis últimas ventas")</h2>
+            <a asp-controller="Ventas" asp-action="Index">Ver todas</a>
         </div>
-    }
 
-    <div class="col-sm-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">Productos activos</div>
-                <div class="fs-4 fw-semibold">@Model.Resumen.ProductosActivos</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-3">
-        <div class="card h-100 @(Model.Resumen.ProductosStockBajo > 0 ? "border-danger" : "")">
-            <div class="card-body">
-                <div class="text-muted small">Con stock bajo</div>
-                <div class="fs-4 fw-semibold">@Model.Resumen.ProductosStockBajo</div>
-                <a asp-controller="Inventario" asp-action="Index" asp-route-soloBajos="true" class="small">Ver lista</a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4">
-    <div class="col-lg-7">
-        <h2 class="h5">@(esAdmin ? "Últimas ventas" : "Mis últimas ventas")</h2>
         @if (!Model.UltimasVentas.Any())
         {
-            <p class="text-muted">Todavía no hay ventas.</p>
+            <p class="text-muted mb-0">Todavía no hay ventas.</p>
         }
         else
         {
             <div class="table-responsive">
-                <table class="table table-sm align-middle">
+                <table class="table align-middle">
                     <thead>
                         <tr>
                             <th>N.º</th>
@@ -91,27 +63,35 @@
                 </table>
             </div>
         }
-    </div>
+    </section>
 
-    <div class="col-lg-5">
-        <h2 class="h5">Por reponer</h2>
+    <section>
+        <h2 class="h5 mb-1">Por reponer</h2>
         @if (!Model.StockBajo.Any())
         {
             <p class="text-muted">Ningún producto está bajo su mínimo.</p>
         }
         else
         {
-            <ul class="list-group">
+            <p class="text-muted mb-2">
+                @resumen.ProductosStockBajo de @resumen.ProductosActivos productos activos
+                @(resumen.ProductosStockBajo == 1 ? "llegó" : "llegaron") a su mínimo.
+            </p>
+            <ul class="reponer">
                 @foreach (var p in Model.StockBajo)
                 {
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        @p.Nombre
-                        <span class="badge @(p.StockActual == 0 ? "bg-danger" : "bg-warning text-dark")">
-                            @p.StockActual de @p.StockMinimo
+                    <li>
+                        <span>
+                            <span class="fw-semibold">@p.Nombre</span>
+                            <small class="d-block text-muted">Mínimo: @p.StockMinimo</small>
+                        </span>
+                        <span class="estado @(p.StockActual == 0 ? "estado-agotado" : "estado-bajo")">
+                            @(p.StockActual == 0 ? "Agotado" : p.StockActual == 1 ? "Queda 1" : $"Quedan {p.StockActual}")
                         </span>
                     </li>
                 }
             </ul>
+            <a asp-controller="Inventario" asp-action="Index" asp-route-soloBajos="true">Ver la lista completa</a>
         }
-    </div>
+    </section>
 </div>

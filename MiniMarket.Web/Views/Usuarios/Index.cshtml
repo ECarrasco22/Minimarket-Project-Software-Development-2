@@ -17,48 +17,50 @@
 }
 else
 {
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Rol</th>
-                <th>Estado</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var u in Model)
-            {
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
                 <tr>
-                    <td>@u.Nombre</td>
-                    <td>@u.Correo</td>
-                    <td>@u.Rol</td>
-                    <td>
-                        @if (u.Activo)
-                        {
-                            <span class="badge bg-success">Activo</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">Inactivo</span>
-                        }
-                    </td>
-                    <td class="text-end">
-                        @if (u.Id != actualId)
-                        {
-                            <form asp-action="CambiarEstado" method="post" class="d-inline">
-                                <input type="hidden" name="id" value="@u.Id" />
-                                <input type="hidden" name="activo" value="@((!u.Activo).ToString().ToLower())" />
-                                <button type="submit"
-                                        class="btn btn-sm @(u.Activo ? "btn-outline-danger" : "btn-outline-success")">
-                                    @(u.Activo ? "Desactivar" : "Activar")
-                                </button>
-                            </form>
-                        }
-                    </td>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@u.Nombre</td>
+                        <td>@u.Correo</td>
+                        <td>@u.Rol</td>
+                        <td>
+                            @if (u.Activo)
+                            {
+                                <span class="estado">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="estado estado-inactivo">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (u.Id != actualId)
+                            {
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@u.Id" />
+                                    <input type="hidden" name="activo" value="@((!u.Activo).ToString().ToLower())" />
+                                    <button type="submit"
+                                            class="btn btn-sm @(u.Activo ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(u.Activo ? "Desactivar" : "Activar")
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
