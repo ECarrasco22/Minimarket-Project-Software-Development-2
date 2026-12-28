@@ -494,4 +494,25 @@ public class VentaServiceTests
         Assert.True(resultado.Exitoso);
         Assert.Equal(10, ctx.Productos.Single().StockActual);
     }
+
+    [Fact]
+    public async Task La_venta_guarda_el_costo_del_momento()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);   // costo: 25
+
+        await new VentaService(ctx).ConfirmarAsync(Venta(productoId, 2), "usuario-1");
+
+        // El costo sube después de la venta
+        await new ProductoService(ctx).ActualizarAsync(productoId, new ProductoGuardarDto
+        {
+            Nombre = "Arroz",
+            PrecioVenta = 50,
+            CostoCompra = 40
+        });
+
+        Assert.Equal(25, ctx.DetallesVenta.Single().CostoUnitario);
+    }
 }

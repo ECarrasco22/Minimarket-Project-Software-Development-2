@@ -12,6 +12,7 @@ namespace MiniMarket.Application.Models
         public DateTime Fecha { get; set; }
         public decimal Total { get; set; }
         public FormaPago FormaPago { get; set; }
+        public string? Cliente { get; set; }
         public bool Anulada { get; set; }
         public int Articulos { get; set; }
         public string Vendedor { get; set; } = string.Empty;

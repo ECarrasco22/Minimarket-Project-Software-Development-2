@@ -110,6 +110,21 @@ public class VentaService : IVentaService
                 montoRecibido = datos.MontoRecibido;
             }
 
+            int? clienteId = null;
+
+            if (datos.FormaPago == FormaPago.Fiado)
+            {
+                var errorFiado = await RevisarFiadoAsync(datos.ClienteId, total);
+
+                if (errorFiado != null)
+                {
+                    await transaccion.RollbackAsync();
+                    return ResultadoVenta.Fallo(errorFiado);
+                }
+
+                clienteId = datos.ClienteId;
+            }
+
             // 7. Número consecutivo dentro de la tienda
             var ultimo = await _db.Ventas.MaxAsync(v => (int?)v.Numero) ?? 0;
 
@@ -121,7 +136,8 @@ public class VentaService : IVentaService
                 UsuarioId = usuarioId,
                 Total = total,
                 FormaPago = datos.FormaPago,
-                MontoRecibido = montoRecibido
+                MontoRecibido = montoRecibido,
+                ClienteId = clienteId
             };
 
             foreach (var linea in lineas)
@@ -133,6 +149,7 @@ public class VentaService : IVentaService
                     Producto = producto,
                     Cantidad = linea.Cantidad,
                     PrecioUnitario = producto.PrecioVenta,
+                    CostoUnitario = producto.CostoCompra,
                     Subtotal = producto.PrecioVenta * linea.Cantidad
                 });
 
@@ -194,6 +211,35 @@ public class VentaService : IVentaService
         if (recibido - total > DevueltaMaxima)
         {
             return "La devuelta es demasiado alta. Revisa el monto recibido.";
+        }
+
+        return null;
+    }
+
+    // Devuelve el mensaje de error, o null si se le puede fiar
+    private async Task<string?> RevisarFiadoAsync(int? clienteId, decimal total)
+    {
+        // El filtro global ya limita a los clientes de esta tienda
+        var cliente = await _db.Clientes.FirstOrDefaultAsync(c => c.Id == clienteId);
+
+        if (cliente == null)
+        {
+            return "Elige a qué cliente le vas a fiar.";
+        }
+
+        if (!cliente.Activo)
+        {
+            return $"{cliente.Nombre} está inactivo. No se le puede fiar.";
+        }
+
+        if (cliente.LimiteCredito is decimal limite)
+        {
+            var deuda = await _db.CalcularDeudaAsync(cliente.Id);
+
+            if (deuda + total > limite)
+            {
+                return $"{cliente.Nombre} pasaría de su límite de RD$ {limite:N2}. Debe RD$ {deuda:N2}.";
+            }
         }
 
         return null;
@@ -298,6 +344,7 @@ public class VentaService : IVentaService
                 v.Fecha,
                 v.Total,
                 v.FormaPago,
+                Cliente = v.Cliente == null ? null : v.Cliente.Nombre,
                 v.FechaAnulacion,
                 v.UsuarioId,
                 Articulos = v.Detalles.Sum(d => d.Cantidad)
@@ -314,6 +361,7 @@ public class VentaService : IVentaService
             Fecha = v.Fecha,
             Total = v.Total,
             FormaPago = v.FormaPago,
+            Cliente = v.Cliente,
             Anulada = v.FechaAnulacion != null,
             Articulos = v.Articulos,
             Vendedor = nombres.GetValueOrDefault(v.UsuarioId, "—")
@@ -336,6 +384,7 @@ public class VentaService : IVentaService
                 v.Total,
                 v.FormaPago,
                 v.MontoRecibido,
+                Cliente = v.Cliente == null ? null : v.Cliente.Nombre,
                 v.UsuarioId,
                 v.FechaAnulacion,
                 v.UsuarioAnulacionId,
@@ -374,6 +423,7 @@ public class VentaService : IVentaService
             Total = venta.Total,
             FormaPago = venta.FormaPago,
             MontoRecibido = venta.MontoRecibido,
+            Cliente = venta.Cliente,
             Vendedor = nombres.GetValueOrDefault(venta.UsuarioId, "—"),
             FechaAnulacion = venta.FechaAnulacion,
             AnuladaPor = venta.UsuarioAnulacionId == null

@@ -13,6 +13,8 @@ namespace MiniMarket.Domain.Entities
         public decimal PrecioUnitario { get; set; }
         public decimal Subtotal { get; set; }
 
+        // Lo que costaba el producto ese día. null en las ventas anteriores a esta columna
+        public decimal? CostoUnitario { get; set; }
+
     }
 }
-

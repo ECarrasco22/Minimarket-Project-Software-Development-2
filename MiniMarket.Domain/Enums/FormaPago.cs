@@ -4,5 +4,6 @@ public enum FormaPago
 {
     Efectivo,
     Tarjeta,
-    Transferencia
+    Transferencia,
+    Fiado
 }

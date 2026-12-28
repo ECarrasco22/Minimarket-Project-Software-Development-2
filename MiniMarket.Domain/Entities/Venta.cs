@@ -15,6 +15,10 @@ namespace MiniMarket.Domain.Entities
         public decimal? MontoRecibido { get; set; }
         public string UsuarioId { get; set; } = string.Empty;
 
+        // A quién se le fió. null en las demás formas de pago
+        public int? ClienteId { get; set; }
+        public Cliente? Cliente { get; set; }
+
         // Si FechaAnulacion tiene valor, la venta está anulada
         public DateTime? FechaAnulacion { get; set; }
         public string? UsuarioAnulacionId { get; set; }

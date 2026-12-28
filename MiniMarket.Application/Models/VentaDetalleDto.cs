@@ -19,6 +19,9 @@ namespace MiniMarket.Application.Models
 
         public string Vendedor { get; set; } = string.Empty;
 
+        // Solo en las ventas fiadas
+        public string? Cliente { get; set; }
+
         // Los tres quedan en null si la venta no está anulada
         public DateTime? FechaAnulacion { get; set; }
         public string? AnuladaPor { get; set; }

@@ -40,6 +40,8 @@ namespace MiniMarket.Infrastructure.Persistence
         public DbSet<DetalleCompra> DetallesCompra { get; set; }
 
         public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+        public DbSet<Cliente> Clientes { get; set; }
+        public DbSet<Abono> Abonos { get; set; }
 
         private int? TiendaActual => _currentTenant.TiendaId;
 
@@ -246,6 +248,43 @@ namespace MiniMarket.Infrastructure.Persistence
             builder.Entity<ApplicationUser>()
                 .Property(u => u.Nombre)
                 .HasMaxLength(150);
+
+            // ==========================================
+            // CLIENTES, FIADO Y ABONOS
+            // ==========================================
+
+            builder.Entity<Cliente>(c =>
+            {
+                c.Property(x => x.Nombre).HasMaxLength(150);
+                c.Property(x => x.Telefono).HasMaxLength(30);
+                c.Property(x => x.Documento).HasMaxLength(11);
+                c.Property(x => x.LimiteCredito).HasPrecision(18, 2);
+                c.HasIndex(x => new { x.TiendaId, x.Nombre }).IsUnique();
+            });
+
+            builder.Entity<Abono>(a =>
+            {
+                a.Property(x => x.Monto).HasPrecision(18, 2);
+                a.Property(x => x.FormaPago).HasConversion<string>().HasMaxLength(20);
+                a.Property(x => x.UsuarioId).HasMaxLength(450).IsRequired();
+                a.Property(x => x.UsuarioAnulacionId).HasMaxLength(450);
+                a.Property(x => x.MotivoAnulacion).HasMaxLength(200);
+
+                a.HasOne(x => x.Cliente)
+                    .WithMany()
+                    .HasForeignKey(x => x.ClienteId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            builder.Entity<Venta>()
+                .HasOne(v => v.Cliente)
+                .WithMany()
+                .HasForeignKey(v => v.ClienteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<DetalleVenta>()
+                .Property(d => d.CostoUnitario)
+                .HasPrecision(18, 2);
 
             // ==========================================
             // 8. FILTRO GLOBAL POR TIENDA
