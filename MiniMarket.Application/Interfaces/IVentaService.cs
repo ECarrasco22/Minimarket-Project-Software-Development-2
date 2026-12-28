@@ -7,7 +7,7 @@ namespace MiniMarket.Application.Interfaces
 {
     public interface IVentaService
     {
-        Task<ResultadoVenta> ConfirmarAsync(List<ItemVentaDto> items, string usuarioId);
+        Task<ResultadoVenta> ConfirmarAsync(ConfirmarVentaDto datos, string usuarioId);
 
         // usuarioId = null: todas las ventas (Admin). Con valor: solo las de ese usuario (Caja)
         Task<List<VentaListadoDto>> ListarAsync(string? usuarioId, int limite = 100);

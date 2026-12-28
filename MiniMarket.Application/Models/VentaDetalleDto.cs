@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MiniMarket.Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -10,6 +11,12 @@ namespace MiniMarket.Application.Models
         public int Numero { get; set; }
         public DateTime Fecha { get; set; }
         public decimal Total { get; set; }
+        public FormaPago FormaPago { get; set; }
+        public decimal? MontoRecibido { get; set; }
+
+        // No se guarda en la base de datos: se calcula con los otros dos
+        public decimal? Devuelta => MontoRecibido - Total;
+
         public string Vendedor { get; set; } = string.Empty;
         public List<LineaVentaDto> Lineas { get; set; } = new();
     }

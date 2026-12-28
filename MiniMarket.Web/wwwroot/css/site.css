@@ -871,4 +871,114 @@ td.text-end, th.text-end {
     .total-valor {
         font-size: 3.25rem;
     }
+
+    /* ---------- 10. Forma de pago ---------- */
+    .pago {
+        padding: 1rem;
+    }
+
+    .pago-formas {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.25fr;
+        gap: .5rem;
+    }
+
+        .pago-formas label {
+            position: relative;
+        }
+
+        /* El círculo no se ve, pero sigue ahí para el teclado y los lectores de pantalla */
+        .pago-formas input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .pago-formas span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.75rem;
+            padding: 0 .25rem;
+            border: 1px solid var(--borde-control);
+            border-radius: var(--radio);
+            font-size: .875rem;
+            font-weight: 600;
+        }
+
+        .pago-formas input:checked + span {
+            color: var(--accion-oscuro);
+            background: var(--accion-suave);
+            border-color: var(--accion);
+            box-shadow: inset 0 0 0 1px var(--accion);
+        }
+
+        .pago-formas input:focus-visible + span {
+            outline: 3px solid var(--accion);
+            outline-offset: 2px;
+        }
+
+    #pagoEfectivo {
+        margin-top: .75rem;
+    }
+
+    .billetes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-top: .5rem;
+    }
+
+        .billetes .btn {
+            flex: 1;
+        }
+
+    .devuelta {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        min-height: 2rem;
+        margin: .5rem 0 0;
+        font-weight: 600;
+    }
+
+        .devuelta .cifra {
+            font-size: 1.5rem;
+            line-height: 2rem;
+        }
+
+        .devuelta.falta {
+            color: var(--error);
+        }
+
+    .devuelta-final {
+        font-size: 2rem;
+        line-height: 1.2;
+    }
+
+    @media (min-width: 992px) {
+        /* Se desplaza la lista de productos. En una pantalla muy baja se desplaza
+       el carrito entero y el total se queda abajo */
+        .carrito {
+            overflow-y: auto;
+            scroll-padding-bottom: 12rem;
+        }
+
+        .carrito-lista {
+            flex: 1 1 auto;
+            min-height: 8rem;
+        }
+
+        .pago {
+            flex: none;
+            padding: .5rem 1.25rem;
+            border: 0;
+        }
+
+        .cobro {
+            position: sticky;
+            padding-top: .75rem;
+        }
+    }
 }

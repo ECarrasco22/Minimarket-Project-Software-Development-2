@@ -10,6 +10,10 @@ namespace MiniMarket.Infrastructure.Services;
 
 public class VentaService : IVentaService
 {
+    // Una devuelta mayor que esto casi siempre es un error al escribir el monto,
+    // o el lector de códigos de barras escribiendo en ese campo
+    private const decimal DevueltaMaxima = 10_000m;
+
     private readonly AppDbContext _db;
 
     public VentaService(AppDbContext db)
@@ -20,9 +24,11 @@ public class VentaService : IVentaService
     // ==========================================
     // CONFIRMAR UNA VENTA
     // ==========================================
-    public async Task<ResultadoVenta> ConfirmarAsync(List<ItemVentaDto> items, string usuarioId)
+    public async Task<ResultadoVenta> ConfirmarAsync(ConfirmarVentaDto datos, string usuarioId)
     {
         // 1. Validaciones básicas
+        var items = datos.Items;
+
         if (items == null || items.Count == 0)
         {
             return ResultadoVenta.Fallo("Agrega al menos un producto a la venta.");
@@ -31,6 +37,11 @@ public class VentaService : IVentaService
         if (items.Any(i => i.Cantidad <= 0))
         {
             return ResultadoVenta.Fallo("Todas las cantidades deben ser mayores que 0.");
+        }
+
+        if (!Enum.IsDefined(datos.FormaPago))
+        {
+            return ResultadoVenta.Fallo("Elige una forma de pago válida.");
         }
 
         // 2. Si el mismo producto viene en dos líneas, se suman
@@ -82,15 +93,35 @@ public class VentaService : IVentaService
                 return ResultadoVenta.Fallo(errores.ToArray());
             }
 
-            // 6. Número consecutivo dentro de la tienda
+            // 6. Revisar el pago antes de tocar el stock. El total lo calcula el servidor
+            var total = lineas.Sum(l => productos[l.ProductoId].PrecioVenta * l.Cantidad);
+            decimal? montoRecibido = null;
+
+            if (datos.FormaPago == FormaPago.Efectivo)
+            {
+                var errorPago = RevisarEfectivo(datos.MontoRecibido, total);
+
+                if (errorPago != null)
+                {
+                    await transaccion.RollbackAsync();
+                    return ResultadoVenta.Fallo(errorPago);
+                }
+
+                montoRecibido = datos.MontoRecibido;
+            }
+
+            // 7. Número consecutivo dentro de la tienda
             var ultimo = await _db.Ventas.MaxAsync(v => (int?)v.Numero) ?? 0;
 
-            // 7. Crear la venta con sus detalles. El precio sale de la base de datos
+            // 8. Crear la venta con sus detalles. El precio sale de la base de datos
             var venta = new Venta
             {
                 Numero = ultimo + 1,
                 Fecha = DateTime.UtcNow,
-                UsuarioId = usuarioId
+                UsuarioId = usuarioId,
+                Total = total,
+                FormaPago = datos.FormaPago,
+                MontoRecibido = montoRecibido
             };
 
             foreach (var linea in lineas)
@@ -108,12 +139,10 @@ public class VentaService : IVentaService
                 producto.StockActual -= linea.Cantidad;
             }
 
-            venta.Total = venta.Detalles.Sum(d => d.Subtotal);
-
             _db.Ventas.Add(venta);
             await _db.SaveChangesAsync();   // aquí se genera venta.Id
 
-            // 8. Un movimiento de inventario por cada producto vendido
+            // 9. Un movimiento de inventario por cada producto vendido
             foreach (var linea in lineas)
             {
                 var producto = productos[linea.ProductoId];
@@ -133,7 +162,7 @@ public class VentaService : IVentaService
             await _db.SaveChangesAsync();
 
             await transaccion.CommitAsync();
-            return ResultadoVenta.Ok(venta.Id, venta.Numero, venta.Total);
+            return ResultadoVenta.Ok(venta.Id, venta.Numero, venta.Total, montoRecibido - total);
         }
         catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
         {
@@ -142,6 +171,32 @@ public class VentaService : IVentaService
             return ResultadoVenta.Fallo(
                 "No se pudo guardar la venta porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.");
         }
+    }
+
+    // Devuelve el mensaje de error, o null si el pago está bien
+    private static string? RevisarEfectivo(decimal? recibido, decimal total)
+    {
+        if (recibido == null)
+        {
+            return "Escribe con cuánto paga el cliente.";
+        }
+
+        if (recibido != Math.Round(recibido.Value, 2))
+        {
+            return "El monto recibido solo puede tener dos decimales.";
+        }
+
+        if (recibido < total)
+        {
+            return $"El monto recibido no alcanza. El total es RD$ {total:N2}.";
+        }
+
+        if (recibido - total > DevueltaMaxima)
+        {
+            return "La devuelta es demasiado alta. Revisa el monto recibido.";
+        }
+
+        return null;
     }
 
     // ==========================================
@@ -165,6 +220,7 @@ public class VentaService : IVentaService
                 v.Numero,
                 v.Fecha,
                 v.Total,
+                v.FormaPago,
                 v.UsuarioId,
                 Articulos = v.Detalles.Sum(d => d.Cantidad)
             })
@@ -179,6 +235,7 @@ public class VentaService : IVentaService
             Numero = v.Numero,
             Fecha = v.Fecha,
             Total = v.Total,
+            FormaPago = v.FormaPago,
             Articulos = v.Articulos,
             Vendedor = nombres.GetValueOrDefault(v.UsuarioId, "—")
         }).ToList();
@@ -198,6 +255,8 @@ public class VentaService : IVentaService
                 v.Numero,
                 v.Fecha,
                 v.Total,
+                v.FormaPago,
+                v.MontoRecibido,
                 v.UsuarioId,
                 Lineas = v.Detalles.Select(d => new LineaVentaDto
                 {
@@ -223,6 +282,8 @@ public class VentaService : IVentaService
             Numero = venta.Numero,
             Fecha = venta.Fecha,
             Total = venta.Total,
+            FormaPago = venta.FormaPago,
+            MontoRecibido = venta.MontoRecibido,
             Vendedor = nombres.GetValueOrDefault(venta.UsuarioId, "—"),
             Lineas = venta.Lineas
         };

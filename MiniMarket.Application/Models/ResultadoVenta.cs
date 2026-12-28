@@ -13,8 +13,11 @@ namespace MiniMarket.Application.Models
         public int Numero { get; set; }
         public decimal Total { get; set; }
 
-        public static ResultadoVenta Ok(int ventaId, int numero, decimal total)
-            => new() { Exitoso = true, VentaId = ventaId, Numero = numero, Total = total };
+        // null si no se pagó en efectivo
+        public decimal? Devuelta { get; set; }
+
+        public static ResultadoVenta Ok(int ventaId, int numero, decimal total, decimal? devuelta)
+            => new() { Exitoso = true, VentaId = ventaId, Numero = numero, Total = total, Devuelta = devuelta };
 
         public static ResultadoVenta Fallo(params string[] errores)
             => new() { Exitoso = false, Errores = errores.Distinct().ToList() };

@@ -4,7 +4,7 @@
 <div class="mb-3">
     <div class="fs-5"><strong>Venta N.º @Model.Numero</strong></div>
     <div class="text-muted">
-        @Model.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") · Atendió: @Model.Vendedor
+        @Model.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") · Atendió: @Model.Vendedor · Pago: @Model.FormaPago
     </div>
 </div>
 
@@ -40,6 +40,17 @@
                 <th colspan="3" class="text-end">Total</th>
                 <th class="text-end">@Model.Total.ToString("N2")</th>
             </tr>
+            @if (Model.MontoRecibido is decimal recibido)
+            {
+                <tr>
+                    <td colspan="3" class="text-end">Recibido</td>
+                    <td class="text-end">@recibido.ToString("N2")</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="text-end">Devuelta</td>
+                    <td class="text-end">@Model.Devuelta?.ToString("N2")</td>
+                </tr>
+            }
         </tfoot>
     </table>
 </div>

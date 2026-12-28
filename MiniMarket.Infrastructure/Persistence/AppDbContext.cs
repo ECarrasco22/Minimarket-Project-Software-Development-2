@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using MiniMarket.Application.Interfaces;
 using MiniMarket.Domain.Entities;
+using MiniMarket.Domain.Enums;
 using MiniMarket.Infrastructure.Identity;
 using System.Reflection;
 using System;
@@ -61,6 +62,10 @@ namespace MiniMarket.Infrastructure.Persistence
 
             builder.Entity<Venta>()
                 .Property(v => v.Total)
+                .HasPrecision(18, 2);
+
+            builder.Entity<Venta>()
+                .Property(v => v.MontoRecibido)
                 .HasPrecision(18, 2);
 
             builder.Entity<Compra>()
@@ -221,6 +226,14 @@ namespace MiniMarket.Infrastructure.Persistence
                 .Property(m => m.Tipo)
                 .HasConversion<string>()
                 .HasMaxLength(20);
+
+            // Se guarda como texto. Las ventas anteriores a esta columna quedan en Efectivo
+
+            builder.Entity<Venta>()
+                .Property(v => v.FormaPago)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .HasDefaultValue(FormaPago.Efectivo);
 
             builder.Entity<ApplicationUser>()
                 .Property(u => u.Nombre)

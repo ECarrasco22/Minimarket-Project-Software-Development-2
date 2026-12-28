@@ -27,6 +27,25 @@
             <div id="carrito"></div>
         </div>
 
+        <div class="panel pago">
+            <fieldset>
+                <legend class="h5">Forma de pago</legend>
+                <div class="pago-formas">
+                    <label><input type="radio" name="formaPago" value="Efectivo" checked /><span>Efectivo</span></label>
+                    <label><input type="radio" name="formaPago" value="Tarjeta" /><span>Tarjeta</span></label>
+                    <label><input type="radio" name="formaPago" value="Transferencia" /><span>Transferencia</span></label>
+                </div>
+            </fieldset>
+
+            <div id="pagoEfectivo">
+                <label for="recibido" class="form-label">¿Con cuánto paga?</label>
+                <input type="number" id="recibido" class="form-control" min="0" step="0.01"
+                       inputmode="decimal" autocomplete="off" aria-describedby="devuelta" />
+                <div id="billetes" class="billetes"></div>
+                <p id="devuelta" class="devuelta" aria-live="polite"></p>
+            </div>
+        </div>
+
         <div class="cobro">
             <div class="total">
                 <span class="total-nombre">

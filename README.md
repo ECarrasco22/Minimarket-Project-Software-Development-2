@@ -60,7 +60,7 @@ La cadena de conexión está en `MiniMarket.Web/appsettings.json`.
 
 En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
 
-Hay 46 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario y panel.
+Hay 57 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario y panel.
 
 ## Decisiones técnicas
 
@@ -69,3 +69,4 @@ Hay 46 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, sup
 - **Stock trazable:** cada venta, compra o ajuste guarda un movimiento con la cantidad, el stock resultante y el usuario.
 - **Operaciones simultáneas:** ventas, compras y ajustes usan transacciones `Serializable`, para que dos operaciones no se pisen el stock.
 - **Precio histórico:** cada venta guarda el precio del momento, así que cambiar un producto no altera ventas anteriores.
+- - **Pago calculado en el servidor:** el navegador envía la forma de pago y el monto recibido; el total y la devuelta los calcula el servicio.

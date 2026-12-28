@@ -69,9 +69,15 @@ public class VentasController : Controller
     // ==========================================
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Confirmar([FromBody] List<ItemVentaDto>? items)
+    public async Task<IActionResult> Confirmar([FromBody] ConfirmarVentaDto? datos)
     {
-        var resultado = await _ventas.ConfirmarAsync(items ?? new List<ItemVentaDto>(), UsuarioActualId);
+        // null: lo que llegó no se pudo leer (por ejemplo, una forma de pago que no existe)
+        if (datos == null)
+        {
+            return Json(new { ok = false, errores = new[] { "Los datos de la venta no son válidos. Recarga la página." } });
+        }
+
+        var resultado = await _ventas.ConfirmarAsync(datos, UsuarioActualId);
 
         if (!resultado.Exitoso)
         {
@@ -83,7 +89,8 @@ public class VentasController : Controller
             ok = true,
             ventaId = resultado.VentaId,
             numero = resultado.Numero,
-            total = resultado.Total
+            total = resultado.Total,
+            devuelta = resultado.Devuelta
         });
     }
 

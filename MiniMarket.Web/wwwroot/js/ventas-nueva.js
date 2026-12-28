@@ -11,10 +11,18 @@
     const btnConfirmar = document.getElementById('btnConfirmar');
     const mensaje = document.getElementById('mensaje');
     const verCarrito = document.getElementById('verCarrito');
+    const pagoEfectivo = document.getElementById('pagoEfectivo');
+    const recibidoEl = document.getElementById('recibido');
+    const billetesEl = document.getElementById('billetes');
+    const devueltaEl = document.getElementById('devuelta');
+    const formas = document.querySelectorAll('input[name="formaPago"]');
+
+    const BILLETES = [50, 100, 200, 500, 1000, 2000];
 
     let carrito = [];     // cada ítem: { id, nombre, precio, stock, cantidad }
     let productos = [];   // la última lista que devolvió el buscador
     let temporizador = null;
+    let total = 0;        // lo que suma el carrito
 
     // ---------- Ayudas ----------
     function dinero(n) {
@@ -137,7 +145,7 @@
 
     function pintarCarrito() {
         cuerpoCarrito.innerHTML = '';
-        let total = 0;
+        total = 0;
         let articulos = 0;
 
         if (carrito.length === 0) {
@@ -192,10 +200,92 @@
 
         totalEl.textContent = dinero(total);
         btnConfirmar.disabled = carrito.length === 0;
+        pintarPago();
+    }
+
+    // ---------- Pago ----------
+    function formaElegida() {
+        return document.querySelector('input[name="formaPago"]:checked').value;
+    }
+
+    // En centavos enteros: con decimales, JavaScript dice que 0.1 + 0.2 no es 0.3
+    function centavos(n) {
+        return Math.round(Number(n) * 100);
+    }
+
+    function faltaDinero() {
+        return recibidoEl.value === '' || centavos(recibidoEl.value) < centavos(total);
+    }
+
+    function pintarPago() {
+        pagoEfectivo.hidden = formaElegida() !== 'Efectivo';
+        pintarBilletes();
+        pintarDevuelta();
+    }
+
+    // Botones con los billetes que alcanzan para pagar, para no tener que escribir
+    function pintarBilletes() {
+        billetesEl.innerHTML = '';
+        if (carrito.length === 0) return;
+
+        let montos = BILLETES.filter(function (b) { return b > total; }).slice(0, 3);
+        if (montos.length === 0) {
+            // Más de 2,000: se redondea al próximo millar
+            montos = [Math.ceil(total / 1000) * 1000].filter(function (m) { return m > total; });
+        }
+
+        agregarBillete('Exacto', total);
+        montos.forEach(function (m) { agregarBillete(m.toLocaleString('es-DO'), m); });
+    }
+
+    function agregarBillete(texto, monto) {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'btn btn-sm btn-outline-secondary';
+        boton.textContent = texto;
+        boton.addEventListener('click', function () {
+            recibidoEl.value = monto.toFixed(2);
+            pintarDevuelta();
+        });
+        billetesEl.appendChild(boton);
+    }
+
+    function pintarDevuelta() {
+        recibidoEl.classList.remove('is-invalid');
+        devueltaEl.classList.remove('falta');
+
+        if (carrito.length === 0 || recibidoEl.value === '') {
+            devueltaEl.textContent = '';
+            return;
+        }
+
+        const diferencia = (centavos(recibidoEl.value) - centavos(total)) / 100;
+        devueltaEl.classList.toggle('falta', diferencia < 0);
+        devueltaEl.innerHTML =
+            '<span>' + (diferencia < 0 ? 'Faltan' : 'Devuelta') + '</span>' +
+            '<span class="cifra">RD$ ' + dinero(Math.abs(diferencia)) + '</span>';
+    }
+
+    // Deja el pago como al principio, listo para el próximo cliente
+    function limpiarPago() {
+        recibidoEl.value = '';
+        formas[0].checked = true;
     }
 
     // ---------- Confirmar ----------
     async function confirmar() {
+        const forma = formaElegida();
+
+        if (forma === 'Efectivo' && faltaDinero()) {
+            if (recibidoEl.value === '') {
+                devueltaEl.textContent = 'Escribe con cuánto paga el cliente.';
+                devueltaEl.classList.add('falta');
+            }
+            recibidoEl.classList.add('is-invalid');
+            recibidoEl.focus();
+            return;
+        }
+
         // Se desactiva el botón para que un doble clic no registre dos ventas
         btnConfirmar.disabled = true;
         btnConfirmar.textContent = 'Guardando...';
@@ -207,17 +297,25 @@
                     'Content-Type': 'application/json',
                     'RequestVerificationToken': token
                 },
-                // Solo se envían el producto y la cantidad. El precio lo pone el servidor
-                body: JSON.stringify(carrito.map(function (i) {
-                    return { productoId: i.id, cantidad: i.cantidad };
-                }))
+                // El precio, el total y la devuelta los calcula el servidor
+                body: JSON.stringify({
+                    items: carrito.map(function (i) {
+                        return { productoId: i.id, cantidad: i.cantidad };
+                    }),
+                    formaPago: forma,
+                    montoRecibido: forma === 'Efectivo' ? Number(recibidoEl.value) : null
+                })
             });
 
             const datos = await resp.json();
 
             if (datos.ok) {
-                mostrar('success', 'Venta N.º ' + datos.numero + ' registrada. Total: ' + dinero(datos.total) + '.');
+                mostrar('success', 'Venta N.º ' + datos.numero + ' registrada. Total: RD$ ' + dinero(datos.total) + '.' +
+                    (datos.devuelta > 0
+                        ? '<div class="devuelta-final cifra">Devuelta: RD$ ' + dinero(datos.devuelta) + '</div>'
+                        : ''));
                 carrito = [];
+                limpiarPago();
                 pintarCarrito();
             } else {
                 mostrar('danger', '<ul class="mb-0">' +
@@ -238,6 +336,9 @@
         clearTimeout(temporizador);
         temporizador = setTimeout(buscar, 300);
     });
+
+    formas.forEach(function (f) { f.addEventListener('change', pintarPago); });
+    recibidoEl.addEventListener('input', pintarDevuelta);
 
     btnConfirmar.addEventListener('click', confirmar);
 
