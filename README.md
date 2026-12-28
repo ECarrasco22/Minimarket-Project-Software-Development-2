@@ -69,4 +69,4 @@ Hay 57 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, sup
 - **Stock trazable:** cada venta, compra o ajuste guarda un movimiento con la cantidad, el stock resultante y el usuario.
 - **Operaciones simultáneas:** ventas, compras y ajustes usan transacciones `Serializable`, para que dos operaciones no se pisen el stock.
 - **Precio histórico:** cada venta guarda el precio del momento, así que cambiar un producto no altera ventas anteriores.
-- - **Pago calculado en el servidor:** el navegador envía la forma de pago y el monto recibido; el total y la devuelta los calcula el servicio.
+- **Pago calculado en el servidor:** el navegador envía la forma de pago y el monto recibido; el total y la devuelta los calcula el servicio.
