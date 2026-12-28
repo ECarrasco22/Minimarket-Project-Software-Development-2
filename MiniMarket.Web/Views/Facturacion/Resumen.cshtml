@@ -1,0 +1,113 @@
+﻿@using MiniMarket.Application.Models
+@using MiniMarket.Domain.Enums
+@model ResumenDiaDto
+@{
+    ViewData["Title"] = "Resumen del día";
+    var fecha = (DateOnly)ViewData["Fecha"]!;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Resumen del @fecha.ToString("dd/MM/yyyy")</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a facturación</a>
+</div>
+
+<form asp-action="Resumen" method="get" class="d-flex align-items-end gap-2 mb-4">
+    <div>
+        <label for="fecha" class="form-label">Día</label>
+        <input type="date" id="fecha" name="fecha" value="@fecha.ToString("yyyy-MM-dd")" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-outline-primary">Ver</button>
+</form>
+
+@if (Model.Ventas + Model.Anuladas == 0)
+{
+    <p class="text-muted">No hubo ventas ese día.</p>
+}
+else
+{
+    <p class="dia-total cifra"><small>RD$</small>@Model.Total.ToString("N2")</p>
+    <p class="dia-detalle mb-4">
+        @Model.Ventas @(Model.Ventas == 1 ? "venta" : "ventas")@(Model.Anuladas > 0 ? $", sin contar {Model.Anuladas} anulada{(Model.Anuladas == 1 ? "" : "s")}" : "").
+    </p>
+
+    <div class="resumen">
+        <section>
+            <h2 class="h5">Por forma de pago</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Pago</th><th class="text-end">Ventas</th><th class="text-end">Total</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Pagos)
+                        {
+                            <tr>
+                                <td>@p.FormaPago</td>
+                                <td class="text-end">@p.Ventas</td>
+                                <td class="text-end">@p.Total.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="h5">ITBIS</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Tasa</th><th class="text-end">Sin ITBIS</th><th class="text-end">ITBIS</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model.Itbis)
+                        {
+                            <tr>
+                                <td>@(i.Porcentaje switch { null => "Sin desglose", 0 => "Exento", _ => $"{i.Porcentaje} %" })</td>
+                                <td class="text-end">@i.Base.ToString("N2")</td>
+                                <td class="text-end">@(i.Porcentaje == null ? "—" : i.Itbis.ToString("N2"))</td>
+                            </tr>
+                        }
+                        <tr>
+                            <th>Total</th>
+                            <th class="text-end">@Model.Itbis.Sum(i => i.Base).ToString("N2")</th>
+                            <th class="text-end">@Model.Itbis.Sum(i => i.Itbis).ToString("N2")</th>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    @if (Model.Comprobantes.Any())
+    {
+        <h2 class="h5 mt-4">Comprobantes</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Del</th>
+                        <th>Al</th>
+                        <th class="text-end">Emitidos</th>
+                        <th>Anulados</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Comprobantes)
+                    {
+                        <tr>
+                            <td>@c.Tipo.Nombre()</td>
+                            <td>@c.Primero</td>
+                            <td>@c.Ultimo</td>
+                            <td class="text-end">@c.Emitidos</td>
+                            <td>@(c.Anulados.Any() ? string.Join(", ", c.Anulados) : "—")</td>
+                            <td class="text-end">@c.Total.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

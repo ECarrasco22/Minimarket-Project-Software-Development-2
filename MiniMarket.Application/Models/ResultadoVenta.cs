@@ -16,8 +16,19 @@ namespace MiniMarket.Application.Models
         // null si no se pagó en efectivo
         public decimal? Devuelta { get; set; }
 
-        public static ResultadoVenta Ok(int ventaId, int numero, decimal total, decimal? devuelta)
-            => new() { Exitoso = true, VentaId = ventaId, Numero = numero, Total = total, Devuelta = devuelta };
+        // null si la tienda no usa comprobantes
+        public string? Ncf { get; set; }
+
+        public static ResultadoVenta Ok(int ventaId, int numero, decimal total, decimal? devuelta, string? ncf)
+            => new()
+            {
+                Exitoso = true,
+                VentaId = ventaId,
+                Numero = numero,
+                Total = total,
+                Devuelta = devuelta,
+                Ncf = ncf
+            };
 
         public static ResultadoVenta Fallo(params string[] errores)
             => new() { Exitoso = false, Errores = errores.Distinct().ToList() };

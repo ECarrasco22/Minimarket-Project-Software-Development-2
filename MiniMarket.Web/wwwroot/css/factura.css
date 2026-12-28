@@ -1,0 +1,142 @@
+﻿/* La factura. Mide 80 mm, el ancho del papel de las impresoras de recibos.
+   Va en negro sobre blanco: esas impresoras no tienen color */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 1rem;
+    color: #000;
+    background: #F3F6F4;
+    font: 13px/1.4 system-ui, 'Segoe UI', sans-serif;
+}
+
+.acciones {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+}
+
+    .acciones button {
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 0;
+        border-radius: .5rem;
+        color: #fff;
+        background: #0B6B43;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .acciones a {
+        color: #0B6B43;
+    }
+
+.factura {
+    width: 80mm;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 4mm;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+header {
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: 18px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 14px;
+}
+
+section {
+    margin-top: 3mm;
+    padding-top: 3mm;
+    border-top: 1px dashed #000;
+}
+
+.demostracion {
+    margin: 0 0 3mm;
+    padding: 1mm;
+    border: 1px solid #000;
+    font-weight: 700;
+    text-align: center;
+}
+
+.anulada {
+    margin: 3mm 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+table {
+    width: 100%;
+    margin-top: 3mm;
+    border-collapse: collapse;
+    border-block: 1px dashed #000;
+}
+
+th, td {
+    padding: 1mm 0 1mm 2mm;
+    text-align: right;
+    vertical-align: top;
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+    th:first-child, td:first-child {
+        padding-left: 0;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+dl {
+    margin: 3mm 0;
+}
+
+    dl div {
+        display: flex;
+        justify-content: space-between;
+    }
+
+dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.factura-total {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.factura > .demostracion:last-child {
+    margin-bottom: 0;
+}
+
+@media print {
+    @page {
+        margin: 0;
+    }
+
+    body {
+        padding: 0;
+        background: none;
+    }
+
+    .acciones {
+        display: none;
+    }
+}

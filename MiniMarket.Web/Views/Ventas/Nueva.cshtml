@@ -1,4 +1,7 @@
-﻿@{
+﻿@using MiniMarket.Application.Models
+@using MiniMarket.Domain.Enums
+@model DatosFiscalesDto
+@{
     ViewData["Title"] = "Nueva venta";
 }
 
@@ -11,6 +14,13 @@
     <div class="alert alert-warning">
         La caja está cerrada. <a asp-controller="Caja" asp-action="Index" class="alert-link">Ábrela</a>
         para cobrar en efectivo.
+    </div>
+}
+@foreach (var s in Model.Secuencias.Where(s => s.Vencida || s.Quedan <= 20))
+{
+    <div class="alert alert-warning">
+        @s.Tipo.Nombre(): @(s.Vencida ? "la secuencia está vencida" : $"quedan {s.Quedan} comprobantes").
+        El Admin debe registrar otra secuencia.
     </div>
 }
 <div id="mensaje" aria-live="polite"></div>
@@ -58,6 +68,22 @@
                 <select id="cliente" class="form-select" aria-describedby="infoFiado"></select>
                 <p id="infoFiado" class="info-fiado" aria-live="polite"></p>
             </div>
+
+            @* Sin secuencia de crédito fiscal, no hay nada que elegir *@
+            @if (Model.Secuencia(TipoComprobante.CreditoFiscal) != null)
+            {
+                <div class="form-check comprobante">
+                    <input type="checkbox" id="creditoFiscal" class="form-check-input" autocomplete="off" />
+                    <label for="creditoFiscal" class="form-check-label">Factura con crédito fiscal</label>
+                </div>
+                <div id="datosFiscales" hidden>
+                    <label for="rncCliente" class="form-label">RNC o cédula</label>
+                    <input type="text" id="rncCliente" class="form-control" maxlength="15"
+                           inputmode="numeric" autocomplete="off" />
+                    <label for="nombreFiscal" class="form-label mt-2">Nombre o razón social</label>
+                    <input type="text" id="nombreFiscal" class="form-control" maxlength="150" autocomplete="off" />
+                </div>
+            }
         </div>
 
         <div class="cobro">

@@ -1,4 +1,5 @@
 ﻿@using MiniMarket.Application.Models
+@using MiniMarket.Domain.Enums
 @model List<ProductoAdminDto>
 @{
     ViewData["Title"] = "Productos";
@@ -42,6 +43,7 @@ else
                     <th>Nombre</th>
                     <th class="d-none d-md-table-cell">Categoría</th>
                     <th class="text-end">Precio</th>
+                    <th class="d-none d-md-table-cell">ITBIS</th>
                     <th class="text-end">Costo</th>
                     <th class="text-end">Stock</th>
                     <th>Estado</th>
@@ -56,6 +58,7 @@ else
                         <td>@p.Nombre</td>
                         <td class="d-none d-md-table-cell">@p.CategoriaNombre</td>
                         <td class="text-end">@p.PrecioVenta.ToString("N2")</td>
+                        <td class="d-none d-md-table-cell">@(p.TasaItbis == TasaItbis.Exento ? "Exento" : $"{p.TasaItbis.Porcentaje()} %")</td>
                         <td class="text-end">@p.CostoCompra.ToString("N2")</td>
                         <td class="text-end">
                             @p.StockActual

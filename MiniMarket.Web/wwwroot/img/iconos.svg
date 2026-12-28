@@ -17,6 +17,12 @@
 		<circle cx="12" cy="12" r="2.5"/>
 		<path d="M6 10v4M18 10v4"/>
 	</symbol>
+	<symbol id="facturacion" viewBox="0 0 24 24">
+		<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>
+		<path d="M9.5 17.5l5-6"/>
+		<circle cx="9.75" cy="12" r=".75"/>
+		<circle cx="14.25" cy="17" r=".75"/>
+	</symbol>
   <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="cuenta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol>
 </svg>

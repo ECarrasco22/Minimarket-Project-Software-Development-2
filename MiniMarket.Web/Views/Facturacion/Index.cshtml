@@ -1,0 +1,56 @@
+﻿@using MiniMarket.Application.Models
+@using MiniMarket.Domain.Enums
+@model DatosFiscalesDto
+@{
+    ViewData["Title"] = "Facturación";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Facturación</h1>
+    <a asp-action="Resumen" class="btn btn-outline-secondary">Resumen del día</a>
+</div>
+
+<p class="text-muted">
+    Las facturas salen marcadas "Demostración, sin valor fiscal". No uses un RNC ni una secuencia reales.
+</p>
+
+<div class="cuenta">
+    <section class="panel">
+        <h2 class="h5">Datos de la tienda</h2>
+
+        <form asp-action="GuardarDatos" method="post">
+            <div class="mb-3">
+                <label for="rnc" class="form-label">RNC o cédula</label>
+                <input type="text" id="rnc" name="rnc" value="@Model.Rnc" class="form-control" required maxlength="15"
+                       inputmode="numeric" autocomplete="off" />
+            </div>
+            <div class="mb-3">
+                <label for="direccion" class="form-label">Dirección</label>
+                <input type="text" id="direccion" name="direccion" value="@Model.Direccion" class="form-control"
+                       required maxlength="200" />
+            </div>
+            <div class="mb-3">
+                <label for="telefono" class="form-label">Teléfono (opcional)</label>
+                <input type="text" id="telefono" name="telefono" value="@Model.Telefono" class="form-control"
+                       maxlength="30" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Guardar datos</button>
+        </form>
+    </section>
+
+    <section>
+        <h2 class="h5">Secuencias de comprobantes</h2>
+
+        @if (Model.Rnc == null)
+        {
+            <p class="text-muted">Guarda primero el RNC de la tienda. Mientras tanto, las ventas salen sin comprobante.</p>
+        }
+        else
+        {
+            @foreach (var tipo in Enum.GetValues<TipoComprobante>())
+            {
+                <partial name="_Secuencia" model="(tipo, Model.Secuencia(tipo))" />
+            }
+        }
+    </section>
+</div>

@@ -22,6 +22,13 @@ namespace MiniMarket.Application.Models
         // Solo en las ventas fiadas
         public string? Cliente { get; set; }
 
+        // null si la venta no tiene comprobante
+        public TipoComprobante? TipoComprobante { get; set; }
+        public string? Ncf { get; set; }
+        public DateOnly? VenceNcf { get; set; }
+        public string? RncCliente { get; set; }
+        public string? NombreFiscal { get; set; }
+
         // Los tres quedan en null si la venta no está anulada
         public DateTime? FechaAnulacion { get; set; }
         public string? AnuladaPor { get; set; }

@@ -5,7 +5,7 @@
 
 Sistema web de gestión para mini markets y colmados de República Dominicana. Varias tiendas usan la misma aplicación y cada una ve solo sus propios datos (multi-tenant).
 
-> Los módulos principales están completos. Siguen la facturación, el análisis de ventas y la publicación en internet.
+> Los módulos principales están completos. Siguen el análisis de ventas y la publicación en internet.
 
 ## Módulos
 
@@ -14,6 +14,7 @@ Sistema web de gestión para mini markets y colmados de República Dominicana. V
 | Panel de resumen | Ventas y compras de hoy de toda la tienda | Solo sus ventas de hoy |
 | Ventas | Registra ventas, ve todas y anula con motivo | Registra ventas y ve solo las suyas |
 | Caja | Abre, cierra, ve el monto esperado y el historial de cierres | Abre, cuenta y cierra, sin ver el monto esperado |
+| Facturación | Registra el RNC y las secuencias, ve el resumen del día | Emite e imprime facturas |
 | Clientes y fiado | Administra clientes y límites, registra y anula abonos | Fía, consulta cuentas y registra abonos |
 | Inventario | Consulta stock, ajusta con motivo y ve los movimientos | Consulta stock |
 | Productos | Crea, edita, activa y desactiva | Consulta los activos, sin ver el costo |
@@ -62,7 +63,7 @@ La cadena de conexión está en `MiniMarket.Web/appsettings.json`.
 
 En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
 
-Hay 89 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado y caja.
+Hay 108 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado, caja y facturación.
 
 ## Decisiones técnicas
 
@@ -75,3 +76,6 @@ Hay 89 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, sup
 - **Anular en vez de borrar:** una venta anulada queda en el historial con fecha, usuario y motivo. El stock regresa con su propio movimiento.
 - **Deuda calculada:** lo que debe un cliente no se guarda. Es lo fiado menos lo abonado, sin contar lo anulado.
 - **Costo histórico:** cada línea de venta guarda también el costo del momento, para poder calcular la ganancia real.
+- **Caja con movimientos:** cada entrada o salida de efectivo guarda un movimiento. El monto esperado se calcula con ellos, y una caja cerrada no recibe más.
+- **ITBIS incluido:** el precio de venta ya trae el impuesto. Cada línea guarda la tasa y el monto de ese día, así que cambiar un producto no altera facturas anteriores.
+- **Comprobantes sin saltos:** el número se toma en la misma transacción que la venta. Si la venta falla, el número no se gasta.

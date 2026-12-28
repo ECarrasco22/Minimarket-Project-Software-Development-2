@@ -9,6 +9,7 @@ namespace MiniMarket.Application.Models
     {
         public int Id { get; set; }
         public int Numero { get; set; }
+        public string? Ncf { get; set; }
         public DateTime Fecha { get; set; }
         public decimal Total { get; set; }
         public FormaPago FormaPago { get; set; }

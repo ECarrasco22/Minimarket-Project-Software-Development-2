@@ -60,7 +60,7 @@ public class ClientesController : Controller
     {
         var lista = await _clientes.ListarAsync(null, soloActivos: true);
 
-        return Json(lista.Select(c => new { c.Id, c.Nombre, c.Deuda, c.LimiteCredito }));
+        return Json(lista.Select(c => new { c.Id, c.Nombre, c.Documento, c.Deuda, c.LimiteCredito }));
     }
 
     // ==========================================

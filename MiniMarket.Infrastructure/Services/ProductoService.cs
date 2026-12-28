@@ -52,6 +52,8 @@ public class ProductoService : IProductoService
             return "El precio de venta debe ser mayor que 0.";
         if (d.CostoCompra <= 0)
             return "El costo de compra debe ser mayor que 0.";
+        if (!Enum.IsDefined(d.TasaItbis))
+            return "Elige una tasa de ITBIS válida.";
         if (d.StockInicial < 0)
             return "El stock inicial no puede ser negativo.";
         if (d.StockMinimo < 0)
@@ -117,6 +119,7 @@ public class ProductoService : IProductoService
                 Descripcion = p.Descripcion,
                 CategoriaNombre = p.Categoria != null ? p.Categoria.Nombre : null,
                 PrecioVenta = p.PrecioVenta,
+                TasaItbis = p.TasaItbis,
                 StockActual = p.StockActual,
                 StockMinimo = p.StockMinimo,
                 Activo = p.Activo
@@ -154,6 +157,7 @@ public class ProductoService : IProductoService
                 CategoriaNombre = p.Categoria != null ? p.Categoria.Nombre : null,
                 CategoriaId = p.CategoriaId,
                 PrecioVenta = p.PrecioVenta,
+                TasaItbis = p.TasaItbis,
                 CostoCompra = p.CostoCompra,
                 StockActual = p.StockActual,
                 StockMinimo = p.StockMinimo,
@@ -179,6 +183,7 @@ public class ProductoService : IProductoService
                 CategoriaNombre = p.Categoria != null ? p.Categoria.Nombre : null,
                 CategoriaId = p.CategoriaId,
                 PrecioVenta = p.PrecioVenta,
+                TasaItbis = p.TasaItbis,
                 CostoCompra = p.CostoCompra,
                 StockActual = p.StockActual,
                 StockMinimo = p.StockMinimo,
@@ -204,6 +209,7 @@ public class ProductoService : IProductoService
             Nombre = datos.Nombre.Trim(),
             Descripcion = LimpiarTexto(datos.Descripcion),
             PrecioVenta = datos.PrecioVenta,
+            TasaItbis = datos.TasaItbis,
             CostoCompra = datos.CostoCompra,
             StockActual = datos.StockInicial,
             StockMinimo = datos.StockMinimo,
@@ -254,6 +260,7 @@ public class ProductoService : IProductoService
         producto.Nombre = datos.Nombre.Trim();
         producto.Descripcion = LimpiarTexto(datos.Descripcion);
         producto.PrecioVenta = datos.PrecioVenta;
+        producto.TasaItbis = datos.TasaItbis;
         producto.CostoCompra = datos.CostoCompra;
         producto.StockMinimo = datos.StockMinimo;
         producto.CategoriaId = datos.CategoriaId;

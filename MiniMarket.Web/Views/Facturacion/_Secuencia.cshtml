@@ -1,0 +1,67 @@
+﻿@using MiniMarket.Application.Models
+@using MiniMarket.Domain.Enums
+@model (TipoComprobante Tipo, SecuenciaDto? Actual)
+@{
+    var s = Model.Actual;
+    var esCredito = Model.Tipo == TipoComprobante.CreditoFiscal;
+}
+
+<div class="secuencia">
+    <h3 class="h5">@Model.Tipo.Nombre() (B@(((int)Model.Tipo).ToString("00")))</h3>
+
+    @if (s == null)
+    {
+        <p class="text-muted">
+            @(esCredito
+                ? "Sin secuencia. En Vender no aparece la opción de crédito fiscal."
+                : "Sin secuencia. Las ventas salen sin comprobante.")
+        </p>
+    }
+    else
+    {
+        <p>
+            @if (s.Vencida)
+            {
+                <span class="estado estado-agotado">Vencida</span>
+            }
+            else if (s.Quedan == 0)
+            {
+                <span class="estado estado-agotado">Se acabó</span>
+            }
+            else
+            {
+                <span>Próximo: <strong>@s.Tipo.FormarNcf(s.Siguiente)</strong>.</span>
+                <span class="@(s.Quedan <= 20 ? "estado estado-bajo" : "")">Quedan @s.Quedan.</span>
+            }
+            <span class="text-muted">
+                Del @s.Desde al @s.Hasta@(s.Vence is DateOnly v ? $", válida hasta el {v:dd/MM/yyyy}" : "").
+            </span>
+        </p>
+    }
+
+    <details open="@(s == null)">
+        <summary>@(s == null ? "Registrar una secuencia" : "Reemplazar por otra secuencia")</summary>
+
+        <form asp-action="RegistrarSecuencia" method="post">
+            <input type="hidden" name="Tipo" value="@Model.Tipo" />
+            <div>
+                <label for="desde-@Model.Tipo" class="form-label">Primer número</label>
+                <input type="number" id="desde-@Model.Tipo" name="Desde" class="form-control" required
+                       min="1" max="99999999" step="1" />
+            </div>
+            <div>
+                <label for="hasta-@Model.Tipo" class="form-label">Último número</label>
+                <input type="number" id="hasta-@Model.Tipo" name="Hasta" class="form-control" required
+                       min="1" max="99999999" step="1" />
+            </div>
+            @if (esCredito)
+            {
+                <div>
+                    <label for="vence-@Model.Tipo" class="form-label">Válida hasta</label>
+                    <input type="date" id="vence-@Model.Tipo" name="Vence" class="form-control" required />
+                </div>
+            }
+            <button type="submit" class="btn btn-outline-primary">Registrar</button>
+        </form>
+    </details>
+</div>

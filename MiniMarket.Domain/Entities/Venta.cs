@@ -19,6 +19,14 @@ namespace MiniMarket.Domain.Entities
         public int? ClienteId { get; set; }
         public Cliente? Cliente { get; set; }
 
+        // Ncf queda en null si la tienda no usaba comprobantes.
+        // El vencimiento y los datos del cliente solo se llenan en crédito fiscal
+        public TipoComprobante? TipoComprobante { get; set; }
+        public string? Ncf { get; set; }
+        public DateOnly? VenceNcf { get; set; }
+        public string? RncCliente { get; set; }
+        public string? NombreFiscal { get; set; }
+
         // Si FechaAnulacion tiene valor, la venta está anulada
         public DateTime? FechaAnulacion { get; set; }
         public string? UsuarioAnulacionId { get; set; }

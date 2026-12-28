@@ -36,7 +36,13 @@ else
                 @foreach (var v in Model)
                 {
                     <tr>
-                        <td>@v.Numero</td>
+                        <td>
+                            @v.Numero
+                            @if (v.Ncf != null)
+                            {
+                                <small class="d-block text-muted">@v.Ncf</small>
+                            }
+                        </td>
                         <td>@v.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
                         @if (esAdmin)
                         {

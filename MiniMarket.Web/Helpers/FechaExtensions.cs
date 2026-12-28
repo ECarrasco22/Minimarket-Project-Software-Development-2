@@ -7,5 +7,8 @@
 
         // Las 12:00 a. m. de hoy en República Dominicana, expresadas en UTC
         public static DateTime InicioDeHoyUtc() => DateTime.UtcNow.AHoraLocal().Date.AddHours(4);
+
+        // Lo mismo, para cualquier día
+        public static DateTime InicioEnUtc(this DateOnly dia) => dia.ToDateTime(TimeOnly.MinValue).AddHours(4);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using MiniMarket.Domain.Enums;
 
 namespace MiniMarket.Domain.Entities
 {
@@ -9,6 +10,7 @@ namespace MiniMarket.Domain.Entities
         public string? Descripcion { get; set; }
         public decimal PrecioVenta { get; set; }
         public decimal CostoCompra { get; set; }
+        public TasaItbis TasaItbis { get; set; } = TasaItbis.General;
         public int StockActual { get; set; }
         public int StockMinimo { get; set; } = 5;
         public bool Activo { get; set; } = true;
@@ -17,4 +19,3 @@ namespace MiniMarket.Domain.Entities
     }
 
 }
-

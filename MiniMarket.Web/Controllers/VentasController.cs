@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using MiniMarket.Application.Constants;
 using MiniMarket.Application.Interfaces;
 using MiniMarket.Application.Models;
+using MiniMarket.Web.Models;
 
 namespace MiniMarket.Web.Controllers;
 
@@ -13,9 +14,12 @@ public class VentasController : Controller
     private readonly IVentaService _ventas;
     private readonly IProductoService _productos;
     private readonly ICajaService _caja;
+    private readonly IFacturacionService _facturacion;
 
-    public VentasController(IVentaService ventas, IProductoService productos, ICajaService caja)
+    public VentasController(
+        IVentaService ventas, IProductoService productos, ICajaService caja, IFacturacionService facturacion)
     {
+        _facturacion = facturacion;
         _caja = caja;
         _ventas = ventas;
         _productos = productos;
@@ -48,7 +52,9 @@ public class VentasController : Controller
     {
         // Para avisar antes de llenar el carrito, y no al momento de cobrar
         ViewData["CajaCerrada"] = await _caja.ObtenerAbiertaAsync() == null;
-        return View();
+
+        // La vista necesita saber qué comprobantes quedan
+        return View(await _facturacion.ObtenerDatosAsync());
     }
 
     // El buscador del carrito. Usa ProductoDto, que NO tiene costo
@@ -94,7 +100,9 @@ public class VentasController : Controller
             ventaId = resultado.VentaId,
             numero = resultado.Numero,
             total = resultado.Total,
-            devuelta = resultado.Devuelta
+            devuelta = resultado.Devuelta,
+            ncf = resultado.Ncf,
+            facturaUrl = Url.Action(nameof(Factura), new { id = resultado.VentaId })
         });
     }
 
@@ -112,6 +120,26 @@ public class VentasController : Controller
         }
 
         return PartialView("_Detalle", venta);
+    }
+
+    // ==========================================
+    // FACTURA PARA IMPRIMIR
+    // ==========================================
+    [HttpGet]
+    public async Task<IActionResult> Factura(int id)
+    {
+        var venta = await _ventas.ObtenerAsync(id, FiltroUsuario);
+
+        if (venta == null)
+        {
+            return NotFound();
+        }
+
+        return View(new FacturaViewModel
+        {
+            Venta = venta,
+            Tienda = await _facturacion.ObtenerDatosAsync()
+        });
     }
 
     // ==========================================

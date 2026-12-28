@@ -1062,3 +1062,47 @@ td.text-end, th.text-end {
     gap: 1.25rem;
 }
 
+/* ---------- 14. Facturación ---------- */
+.comprobante {
+    margin-top: .75rem;
+}
+
+#datosFiscales {
+    margin: .5rem 0;
+}
+
+.secuencia {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--linea);
+}
+
+    .secuencia summary {
+        width: fit-content;
+        color: var(--accion);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .secuencia form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: .75rem;
+        margin-top: .75rem;
+    }
+
+        .secuencia form > div {
+            flex: 1 1 9rem;
+        }
+
+.resumen {
+    display: grid;
+    gap: 1.25rem;
+}
+
+@media (min-width: 992px) {
+    .resumen {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}

@@ -1,0 +1,128 @@
+﻿@using MiniMarket.Domain.Enums
+@model FacturaViewModel
+@{
+    // Sin el menú ni el encabezado del sistema: es una hoja para imprimir
+    Layout = null;
+
+    var v = Model.Venta;
+    var t = Model.Tienda;
+    var titulo = v.TipoComprobante?.Nombre() ?? "Recibo de venta";
+
+    // Las ventas viejas no guardaron el ITBIS: se imprimen sin desglose
+    var conItbis = v.Lineas.All(l => l.Itbis != null);
+    var gravadas = v.Lineas.Where(l => l.PorcentajeItbis > 0).GroupBy(l => l.PorcentajeItbis).OrderByDescending(g => g.Key);
+    var exento = v.Lineas.Where(l => l.PorcentajeItbis == 0).Sum(l => l.Subtotal);
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@titulo @(v.Ncf ?? v.Numero.ToString())</title>
+    <link rel="stylesheet" href="~/css/factura.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="acciones">
+        <button type="button" id="imprimir">Imprimir</button>
+        <a asp-action="Index">Volver a ventas</a>
+    </div>
+
+    <main class="factura">
+        <p class="demostracion">Demostración, sin valor fiscal</p>
+
+        <header>
+            <h1>@t.Nombre</h1>
+            @if (t.Rnc != null)
+            {
+                <div>RNC: @t.Rnc</div>
+            }
+            <div>@t.Direccion</div>
+            @if (t.Telefono != null)
+            {
+                <div>Tel.: @t.Telefono</div>
+            }
+        </header>
+
+        <section>
+            <h2>@titulo</h2>
+            @if (v.Ncf != null)
+            {
+                <div>NCF: <strong>@v.Ncf</strong></div>
+            }
+            @if (v.VenceNcf is DateOnly vence)
+            {
+                <div>Válido hasta: @vence.ToString("dd/MM/yyyy")</div>
+            }
+            <div>Fecha: @v.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</div>
+            <div>Venta N.º @v.Numero. Atendió: @v.Vendedor</div>
+            @if (v.RncCliente != null)
+            {
+                <div>Cliente: @v.NombreFiscal</div>
+                <div>RNC o cédula: @v.RncCliente</div>
+            }
+        </section>
+
+        @if (v.FechaAnulacion != null)
+        {
+            <p class="anulada">Anulada</p>
+        }
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Descripción</th>
+                    @if (conItbis)
+                    {
+                        <th>ITBIS</th>
+                    }
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in v.Lineas)
+                {
+                    <tr>
+                        <td>
+                            @l.Producto
+                            <div>@l.Cantidad x @l.PrecioUnitario.ToString("N2")</div>
+                        </td>
+                        @if (conItbis)
+                        {
+                            <td>@(l.PorcentajeItbis == 0 ? "E" : l.Itbis?.ToString("N2"))</td>
+                        }
+                        <td>@l.Subtotal.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <dl>
+            @if (conItbis)
+            {
+                @foreach (var g in gravadas)
+                {
+                    <div><dt>Gravado @g.Key %</dt><dd>@g.Sum(l => l.Subtotal - l.Itbis)?.ToString("N2")</dd></div>
+                    <div><dt>ITBIS @g.Key %</dt><dd>@g.Sum(l => l.Itbis)?.ToString("N2")</dd></div>
+                }
+                @if (exento > 0)
+                {
+                    <div><dt>Exento (E)</dt><dd>@exento.ToString("N2")</dd></div>
+                }
+            }
+            <div class="factura-total"><dt>Total RD$</dt><dd>@v.Total.ToString("N2")</dd></div>
+            <div><dt>Pago</dt><dd>@v.FormaPago</dd></div>
+            @if (v.MontoRecibido is decimal recibido)
+            {
+                <div><dt>Recibido</dt><dd>@recibido.ToString("N2")</dd></div>
+                <div><dt>Devuelta</dt><dd>@v.Devuelta?.ToString("N2")</dd></div>
+            }
+        </dl>
+
+        <p class="demostracion">Demostración, sin valor fiscal</p>
+    </main>
+
+    <script>
+        document.getElementById('imprimir').addEventListener('click', function () { window.print(); });
+    </script>
+</body>
+</html>

@@ -412,6 +412,13 @@ namespace MiniMarket.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("Itbis")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("PorcentajeItbis")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("PrecioUnitario")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -571,6 +578,13 @@ namespace MiniMarket.Infrastructure.Migrations
                     b.Property<int>("StockMinimo")
                         .HasColumnType("int");
 
+                    b.Property<string>("TasaItbis")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("General");
+
                     b.Property<int>("TiendaId")
                         .HasColumnType("int");
 
@@ -583,6 +597,42 @@ namespace MiniMarket.Infrastructure.Migrations
                         .HasFilter("[Codigo] IS NOT NULL");
 
                     b.ToTable("Productos");
+                });
+
+            modelBuilder.Entity("MiniMarket.Domain.Entities.SecuenciaComprobante", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Desde")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Hasta")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Siguiente")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TiendaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateOnly?>("Vence")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TiendaId", "Tipo")
+                        .IsUnique();
+
+                    b.ToTable("SecuenciasComprobantes");
                 });
 
             modelBuilder.Entity("MiniMarket.Domain.Entities.Suplidor", b =>
@@ -649,11 +699,27 @@ namespace MiniMarket.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("Ncf")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("NombreFiscal")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<int>("Numero")
                         .HasColumnType("int");
 
+                    b.Property<string>("RncCliente")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
                     b.Property<int>("TiendaId")
                         .HasColumnType("int");
+
+                    b.Property<string>("TipoComprobante")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<decimal>("Total")
                         .HasPrecision(18, 2)
@@ -668,9 +734,16 @@ namespace MiniMarket.Infrastructure.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<DateOnly?>("VenceNcf")
+                        .HasColumnType("date");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("TiendaId", "Ncf")
+                        .IsUnique()
+                        .HasFilter("[Ncf] IS NOT NULL");
 
                     b.HasIndex("TiendaId", "Numero")
                         .IsUnique();
@@ -772,6 +845,10 @@ namespace MiniMarket.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Rnc")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
 
                     b.Property<string>("Telefono")
                         .HasColumnType("nvarchar(max)");

@@ -45,6 +45,9 @@ namespace MiniMarket.Infrastructure.Persistence
         public DbSet<Caja> Cajas { get; set; }
 
         public DbSet<MovimientoCaja> MovimientosCaja { get; set; }
+
+        public DbSet<SecuenciaComprobante> SecuenciasComprobantes { get; set; }
+
         private int? TiendaActual => _currentTenant.TiendaId;
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -317,6 +320,44 @@ namespace MiniMarket.Infrastructure.Persistence
                     .WithMany(c => c.Movimientos)
                     .HasForeignKey(x => x.CajaId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // ==========================================
+            // FACTURACIÓN
+            // ==========================================
+
+            builder.Entity<Tienda>()
+                .Property(t => t.Rnc)
+                .HasMaxLength(11);
+
+            // Los productos que ya existen quedan con la tasa general
+            builder.Entity<Producto>()
+                .Property(p => p.TasaItbis)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .HasDefaultValue(TasaItbis.General);
+
+            builder.Entity<DetalleVenta>()
+                .Property(d => d.Itbis)
+                .HasPrecision(18, 2);
+
+            builder.Entity<Venta>(v =>
+            {
+                v.Property(x => x.TipoComprobante).HasConversion<string>().HasMaxLength(20);
+                v.Property(x => x.Ncf).HasMaxLength(11);
+                v.Property(x => x.RncCliente).HasMaxLength(11);
+                v.Property(x => x.NombreFiscal).HasMaxLength(150);
+
+                // Un comprobante no se puede repetir en la misma tienda
+                v.HasIndex(x => new { x.TiendaId, x.Ncf })
+                    .IsUnique()
+                    .HasFilter("[Ncf] IS NOT NULL");
+            });
+
+            builder.Entity<SecuenciaComprobante>(s =>
+            {
+                s.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+                s.HasIndex(x => new { x.TiendaId, x.Tipo }).IsUnique();
             });
 
             // ==========================================

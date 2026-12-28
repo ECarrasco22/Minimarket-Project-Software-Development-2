@@ -7,6 +7,14 @@
     <div class="text-muted">
         @Model.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") · Atendió: @Model.Vendedor · Pago: @Model.FormaPago @(Model.Cliente != null ? $"a {Model.Cliente}" : "")
     </div>
+    @if (Model.Ncf != null)
+    {
+        <div class="text-muted">
+            @Model.TipoComprobante?.Nombre() @Model.Ncf @(Model.NombreFiscal != null ? $"a nombre de {Model.NombreFiscal}" : "")
+        </div>
+    }
+    <a asp-controller="Ventas" asp-action="Factura" asp-route-id="@Model.Id" target="_blank"
+       class="btn btn-outline-primary mt-2">Ver factura</a>
 </div>
 
 @if (Model.FechaAnulacion is DateTime anulada)

@@ -16,4 +16,12 @@ public class ConfirmarVentaDto
 
     // A quién se le fía. Solo se usa en fiado
     public int? ClienteId { get; set; }
+
+    // El navegador envía "Consumo" o "CreditoFiscal" como texto
+    [JsonConverter(typeof(JsonStringEnumConverter<TipoComprobante>))]
+    public TipoComprobante Comprobante { get; set; } = TipoComprobante.Consumo;
+
+    // A nombre de quién va la factura. Solo se usan en crédito fiscal
+    public string? RncCliente { get; set; }
+    public string? NombreFiscal { get; set; }
 }

@@ -150,9 +150,20 @@ public class VentaService : IVentaService
                 ClienteId = clienteId
             };
 
+            // El comprobante se revisa antes de tocar el stock
+            var errorComprobante = await AsignarComprobanteAsync(venta, datos);
+
+            if (errorComprobante != null)
+            {
+                await transaccion.RollbackAsync();
+                return ResultadoVenta.Fallo(errorComprobante);
+            }
+
             foreach (var linea in lineas)
             {
                 var producto = productos[linea.ProductoId];
+                var subtotal = producto.PrecioVenta * linea.Cantidad;
+                var porcentaje = producto.TasaItbis.Porcentaje();
 
                 venta.Detalles.Add(new DetalleVenta
                 {
@@ -160,7 +171,9 @@ public class VentaService : IVentaService
                     Cantidad = linea.Cantidad,
                     PrecioUnitario = producto.PrecioVenta,
                     CostoUnitario = producto.CostoCompra,
-                    Subtotal = producto.PrecioVenta * linea.Cantidad
+                    Subtotal = subtotal,
+                    PorcentajeItbis = porcentaje,
+                    Itbis = subtotal.ItbisIncluido(porcentaje)
                 });
 
                 producto.StockActual -= linea.Cantidad;
@@ -195,7 +208,7 @@ public class VentaService : IVentaService
             await _db.SaveChangesAsync();
 
             await transaccion.CommitAsync();
-            return ResultadoVenta.Ok(venta.Id, venta.Numero, venta.Total, montoRecibido - total);
+            return ResultadoVenta.Ok(venta.Id, venta.Numero, venta.Total, montoRecibido - total, venta.Ncf);
         }
         catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
         {
@@ -228,6 +241,62 @@ public class VentaService : IVentaService
         {
             return "La devuelta es demasiado alta. Revisa el monto recibido.";
         }
+
+        return null;
+    }
+
+    // Le pone a la venta el próximo NCF. Devuelve el mensaje de error, o null si salió bien
+    private async Task<string?> AsignarComprobanteAsync(Venta venta, ConfirmarVentaDto datos)
+    {
+        if (!Enum.IsDefined(datos.Comprobante))
+        {
+            return "Elige un tipo de comprobante válido.";
+        }
+
+        var esCredito = datos.Comprobante == TipoComprobante.CreditoFiscal;
+        var secuencia = await _db.SecuenciasComprobantes.FirstOrDefaultAsync(s => s.Tipo == datos.Comprobante);
+
+        if (secuencia == null)
+        {
+            // Sin secuencia de consumo se vende igual que antes, sin comprobante
+            return esCredito ? "La tienda no tiene comprobantes de crédito fiscal." : null;
+        }
+
+        if (secuencia.Siguiente > secuencia.Hasta)
+        {
+            return $"Se acabaron los comprobantes: {datos.Comprobante.Nombre()}. El Admin debe registrar otra secuencia.";
+        }
+
+        if (secuencia.Vence < DocumentoFiscal.Hoy())
+        {
+            return $"La secuencia de crédito fiscal venció el {secuencia.Vence:dd/MM/yyyy}.";
+        }
+
+        if (esCredito)
+        {
+            var rnc = DocumentoFiscal.Limpiar(datos.RncCliente);
+            var nombre = datos.NombreFiscal?.Trim();
+
+            if (rnc == null)
+            {
+                return "El RNC del cliente debe tener 9 dígitos, o 11 si es una cédula.";
+            }
+
+            if (string.IsNullOrEmpty(nombre) || nombre.Length > 150)
+            {
+                return "Escribe el nombre o la razón social del cliente, con 150 caracteres como máximo.";
+            }
+
+            venta.RncCliente = rnc;
+            venta.NombreFiscal = nombre;
+        }
+
+        venta.TipoComprobante = datos.Comprobante;
+        venta.Ncf = datos.Comprobante.FormarNcf(secuencia.Siguiente);
+        venta.VenceNcf = secuencia.Vence;
+
+        // Se guarda junto con la venta: si la venta falla, el número no se gasta
+        secuencia.Siguiente++;
 
         return null;
     }
@@ -373,6 +442,7 @@ public class VentaService : IVentaService
             {
                 v.Id,
                 v.Numero,
+                v.Ncf,
                 v.Fecha,
                 v.Total,
                 v.FormaPago,
@@ -390,6 +460,7 @@ public class VentaService : IVentaService
         {
             Id = v.Id,
             Numero = v.Numero,
+            Ncf = v.Ncf,
             Fecha = v.Fecha,
             Total = v.Total,
             FormaPago = v.FormaPago,
@@ -421,13 +492,20 @@ public class VentaService : IVentaService
                 v.FechaAnulacion,
                 v.UsuarioAnulacionId,
                 v.MotivoAnulacion,
+                v.TipoComprobante,
+                v.Ncf,
+                v.VenceNcf,
+                v.RncCliente,
+                v.NombreFiscal,
                 Lineas = v.Detalles.Select(d => new LineaVentaDto
                 {
                     Producto = d.Producto.Nombre,
                     Codigo = d.Producto.Codigo,
                     Cantidad = d.Cantidad,
                     PrecioUnitario = d.PrecioUnitario,
-                    Subtotal = d.Subtotal
+                    Subtotal = d.Subtotal,
+                    PorcentajeItbis = d.PorcentajeItbis,
+                    Itbis = d.Itbis
                 }).ToList()
             })
             .FirstOrDefaultAsync();
@@ -462,6 +540,11 @@ public class VentaService : IVentaService
                 ? null
                 : nombres.GetValueOrDefault(venta.UsuarioAnulacionId, "—"),
             MotivoAnulacion = venta.MotivoAnulacion,
+            TipoComprobante = venta.TipoComprobante,
+            Ncf = venta.Ncf,
+            VenceNcf = venta.VenceNcf,
+            RncCliente = venta.RncCliente,
+            NombreFiscal = venta.NombreFiscal,
             Lineas = venta.Lineas
         };
     }

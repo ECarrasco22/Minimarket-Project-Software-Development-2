@@ -19,6 +19,13 @@
     const pagoFiado = document.getElementById('pagoFiado');
     const clienteEl = document.getElementById('cliente');
     const infoFiado = document.getElementById('infoFiado');
+
+    // Los cuatro son null si la tienda no tiene comprobantes de crédito fiscal
+    const creditoFiscal = document.getElementById('creditoFiscal');
+    const datosFiscales = document.getElementById('datosFiscales');
+    const rncEl = document.getElementById('rncCliente');
+    const nombreFiscalEl = document.getElementById('nombreFiscal');
+
     const formas = document.querySelectorAll('input[name="formaPago"]');
 
     const BILLETES = [50, 100, 200, 500, 1000, 2000];
@@ -277,6 +284,38 @@
             (c.limiteCredito !== null ? ' Límite: RD$ ' + dinero(c.limiteCredito) + '.' : '');
     }
 
+    // ---------- Crédito fiscal ----------
+    function conCredito() {
+        return creditoFiscal !== null && creditoFiscal.checked;
+    }
+
+    function pintarCredito() {
+        if (creditoFiscal === null) return;
+        datosFiscales.hidden = !conCredito();
+        rncEl.classList.remove('is-invalid');
+        nombreFiscalEl.classList.remove('is-invalid');
+
+        // Si se le fía a un cliente que tiene RNC o cédula, no hay que escribirlos otra vez
+        const c = formaElegida() === 'Fiado' ? clienteElegido() : null;
+        if (conCredito() && c && c.documento && rncEl.value === '' && nombreFiscalEl.value === '') {
+            rncEl.value = c.documento;
+            nombreFiscalEl.value = c.nombre;
+        }
+    }
+
+    // Devuelve true si se puede seguir. El servidor lo revisa otra vez
+    function creditoCompleto() {
+        if (!conCredito()) return true;
+
+        const digitos = rncEl.value.replace(/[-\s]/g, '');
+        rncEl.classList.toggle('is-invalid', !/^(\d{9}|\d{11})$/.test(digitos));
+        nombreFiscalEl.classList.toggle('is-invalid', nombreFiscalEl.value.trim() === '');
+
+        const malo = datosFiscales.querySelector('.is-invalid');
+        if (malo) malo.focus();
+        return !malo;
+    }
+
     // Botones con los billetes que alcanzan para pagar, para no tener que escribir
     function pintarBilletes() {
         billetesEl.innerHTML = '';
@@ -325,6 +364,13 @@
         recibidoEl.value = '';
         clienteEl.value = '';
         formas[0].checked = true;
+
+        if (creditoFiscal !== null) {
+            creditoFiscal.checked = false;
+            rncEl.value = '';
+            nombreFiscalEl.value = '';
+            pintarCredito();
+        }
     }
 
     // ---------- Confirmar ----------
@@ -353,6 +399,8 @@
             return;
         }
 
+        if (!creditoCompleto()) return;
+
         // Se desactiva el botón para que un doble clic no registre dos ventas
         btnConfirmar.disabled = true;
         btnConfirmar.textContent = 'Guardando...';
@@ -371,7 +419,10 @@
                     }),
                     formaPago: forma,
                     montoRecibido: forma === 'Efectivo' ? Number(recibidoEl.value) : null,
-                    clienteId: forma === 'Fiado' ? cliente.id : null
+                    clienteId: forma === 'Fiado' ? cliente.id : null,
+                    comprobante: conCredito() ? 'CreditoFiscal' : 'Consumo',
+                    rncCliente: conCredito() ? rncEl.value : null,
+                    nombreFiscal: conCredito() ? nombreFiscalEl.value : null
                 })
             });
 
@@ -382,7 +433,9 @@
                     (forma === 'Fiado' ? ' Fiado a ' + esc(cliente.nombre) + '.' : '') +
                     (datos.devuelta > 0
                         ? '<div class="devuelta-final cifra">Devuelta: RD$ ' + dinero(datos.devuelta) + '</div>'
-                        : ''));
+                        : '') +
+                    '<div><a class="alert-link" target="_blank" href="' + esc(datos.facturaUrl) + '">Imprimir factura' +
+                    (datos.ncf ? ' ' + esc(datos.ncf) : '') + '</a></div>');
                 carrito = [];
                 limpiarPago();
                 pintarCarrito();
@@ -412,7 +465,11 @@
             if (formaElegida() === 'Fiado') cargarClientes();
         });
     });
-    clienteEl.addEventListener('change', pintarFiado);
+    clienteEl.addEventListener('change', function () {
+        pintarFiado();
+        pintarCredito();
+    });
+    if (creditoFiscal !== null) creditoFiscal.addEventListener('change', pintarCredito);
     recibidoEl.addEventListener('input', pintarDevuelta);
 
     btnConfirmar.addEventListener('click', confirmar);

@@ -49,6 +49,12 @@
                     <span asp-validation-for="CostoCompra" class="text-danger"></span>
                 </div>
             </div>
+            <div class="mb-3">
+                <label asp-for="TasaItbis" class="form-label"></label>
+                <select asp-for="TasaItbis" asp-items="Html.GetEnumSelectList<MiniMarket.Domain.Enums.TasaItbis>()"
+                        class="form-select"></select>
+                <div class="form-text">El precio de venta ya debe incluir el ITBIS.</div>
+            </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
