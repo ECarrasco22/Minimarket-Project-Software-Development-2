@@ -16,7 +16,8 @@ public class PanelService : IPanelService
 
     public async Task<PanelDto> ObtenerAsync(string? usuarioId, DateTime inicioDelDiaUtc)
     {
-        var ventas = _db.Ventas.Where(v => v.Fecha >= inicioDelDiaUtc);
+        // Una venta anulada no cuenta como vendida
+        var ventas = _db.Ventas.Where(v => v.Fecha >= inicioDelDiaUtc && v.FechaAnulacion == null);
 
         if (usuarioId != null)
         {

@@ -109,4 +109,26 @@ public class VentasController : Controller
 
         return PartialView("_Detalle", venta);
     }
+
+    // ==========================================
+    // ANULAR (solo Admin)
+    // ==========================================
+    [Authorize(Roles = Roles.Admin)]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Anular(int id, string? motivo)
+    {
+        var resultado = await _ventas.AnularAsync(id, motivo, UsuarioActualId);
+
+        if (resultado.Exitoso)
+        {
+            TempData["Exito"] = "Venta anulada. Los productos regresaron al inventario.";
+        }
+        else
+        {
+            TempData["Error"] = string.Join(" ", resultado.Errores);
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
 }

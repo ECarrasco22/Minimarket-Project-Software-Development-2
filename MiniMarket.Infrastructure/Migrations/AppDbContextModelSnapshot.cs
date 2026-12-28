@@ -446,6 +446,9 @@ namespace MiniMarket.Infrastructure.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("FechaAnulacion")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FormaPago")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -457,6 +460,10 @@ namespace MiniMarket.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("Numero")
                         .HasColumnType("int");
 
@@ -466,6 +473,10 @@ namespace MiniMarket.Infrastructure.Migrations
                     b.Property<decimal>("Total")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UsuarioAnulacionId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("UsuarioId")
                         .IsRequired()

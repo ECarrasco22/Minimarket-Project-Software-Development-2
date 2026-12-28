@@ -44,7 +44,17 @@ else
                         }
                         <td>@v.FormaPago</td>
                         <td class="text-end">@v.Articulos</td>
-                        <td class="text-end">@v.Total.ToString("N2")</td>
+                        <td class="text-end">
+                            @if (v.Anulada)
+                            {
+                                <s class="text-muted">@v.Total.ToString("N2")</s>
+                                <small class="d-block text-danger fw-semibold">Anulada</small>
+                            }
+                            else
+                            {
+                                @v.Total.ToString("N2")
+                            }
+                        </td>
                         <td class="text-end">
                             <button type="button" class="btn btn-sm btn-outline-primary btn-detalle"
                                     data-url="@Url.Action("Detalle", "Ventas", new { id = v.Id })">

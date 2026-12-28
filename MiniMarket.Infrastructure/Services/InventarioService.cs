@@ -136,7 +136,7 @@ public class InventarioService : IInventarioService
         {
             Fecha = m.Fecha,
             Producto = m.Producto,
-            Tipo = m.Tipo.ToString(),
+            Tipo = m.Tipo == TipoMovimiento.Anulacion ? "Anulación" : m.Tipo.ToString(),
             Cantidad = m.Cantidad,
             StockResultante = m.StockResultante,
             Motivo = m.Motivo,

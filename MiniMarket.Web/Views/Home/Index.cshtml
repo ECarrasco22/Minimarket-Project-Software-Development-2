@@ -56,7 +56,17 @@
                                 {
                                     <td>@v.Vendedor</td>
                                 }
-                                <td class="text-end">@v.Total.ToString("N2")</td>
+                                <td class="text-end">
+                                    @if (v.Anulada)
+                                    {
+                                        <s class="text-muted">@v.Total.ToString("N2")</s>
+                                        <small class="d-block text-danger fw-semibold">Anulada</small>
+                                    }
+                                    else
+                                    {
+                                        @v.Total.ToString("N2")
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>

@@ -18,6 +18,12 @@ namespace MiniMarket.Application.Models
         public decimal? Devuelta => MontoRecibido - Total;
 
         public string Vendedor { get; set; } = string.Empty;
+
+        // Los tres quedan en null si la venta no está anulada
+        public DateTime? FechaAnulacion { get; set; }
+        public string? AnuladaPor { get; set; }
+        public string? MotivoAnulacion { get; set; }
+
         public List<LineaVentaDto> Lineas { get; set; } = new();
     }
 }

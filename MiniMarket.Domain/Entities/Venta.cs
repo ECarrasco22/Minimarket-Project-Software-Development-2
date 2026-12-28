@@ -14,6 +14,12 @@ namespace MiniMarket.Domain.Entities
         // Con cuánto pagó el cliente. Solo se llena si pagó en efectivo
         public decimal? MontoRecibido { get; set; }
         public string UsuarioId { get; set; } = string.Empty;
+
+        // Si FechaAnulacion tiene valor, la venta está anulada
+        public DateTime? FechaAnulacion { get; set; }
+        public string? UsuarioAnulacionId { get; set; }
+        public string? MotivoAnulacion { get; set; }
+
         public ICollection<DetalleVenta> Detalles { get; set; } = new List<DetalleVenta>();
 
     }

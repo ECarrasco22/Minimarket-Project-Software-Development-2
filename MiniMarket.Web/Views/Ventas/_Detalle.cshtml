@@ -1,4 +1,5 @@
 ﻿@using MiniMarket.Application.Models
+@using MiniMarket.Domain.Enums
 @model VentaDetalleDto
 
 <div class="mb-3">
@@ -7,6 +8,14 @@
         @Model.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") · Atendió: @Model.Vendedor · Pago: @Model.FormaPago
     </div>
 </div>
+
+@if (Model.FechaAnulacion is DateTime anulada)
+{
+    <div class="alert alert-danger">
+        <strong>Venta anulada</strong> el @anulada.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") por @Model.AnuladaPor.
+        <div>Motivo: @Model.MotivoAnulacion</div>
+    </div>
+}
 
 <div class="table-responsive">
     <table class="table table-sm align-middle">
@@ -54,3 +63,35 @@
         </tfoot>
     </table>
 </div>
+
+@if (User.IsInRole(Roles.Admin) && Model.FechaAnulacion == null)
+{
+    <details class="anular">
+        <summary class="btn btn-outline-danger">Anular venta</summary>
+
+        <form asp-controller="Ventas" asp-action="Anular" asp-route-id="@Model.Id" method="post" class="mt-3">
+            <p>
+                Los productos regresan al inventario y la venta queda en el historial como anulada.
+                @switch (Model.FormaPago)
+                {
+                    case FormaPago.Efectivo:
+                        <span>Devuelve <strong>RD$ @Model.Total.ToString("N2")</strong> en efectivo al cliente.</span>
+                        break;
+                    case FormaPago.Tarjeta:
+                        <span>Anula también el cobro en el verifone.</span>
+                        break;
+                    case FormaPago.Transferencia:
+                        <span>Devuelve también la transferencia al cliente.</span>
+                        break;
+                }
+                <strong>No se puede deshacer.</strong>
+            </p>
+
+            <label for="motivo" class="form-label">Motivo</label>
+            <input type="text" id="motivo" name="motivo" class="form-control" required maxlength="200"
+                   autocomplete="off" placeholder="Ej.: producto equivocado, el cliente lo devolvió" />
+
+            <button type="submit" class="btn btn-danger mt-3">Anular y regresar el stock</button>
+        </form>
+    </details>
+}

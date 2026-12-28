@@ -200,6 +200,83 @@ public class VentaService : IVentaService
     }
 
     // ==========================================
+    // ANULAR UNA VENTA
+    // ==========================================
+    public async Task<ResultadoOperacion> AnularAsync(int id, string? motivo, string usuarioId)
+    {
+        // 1. Validar el motivo (no necesita la base de datos)
+        motivo = motivo?.Trim();
+
+        if (string.IsNullOrEmpty(motivo))
+        {
+            return ResultadoOperacion.Fallo("Escribe el motivo de la anulación.");
+        }
+
+        if (motivo.Length > 200)
+        {
+            return ResultadoOperacion.Fallo("El motivo no puede superar los 200 caracteres.");
+        }
+
+        // 2. Transacción (igual que al vender)
+        await using var transaccion = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable)
+            : await _db.Database.BeginTransactionAsync();
+
+        try
+        {
+            // 3. La venta con sus líneas y productos (el filtro global limita a esta tienda)
+            var venta = await _db.Ventas
+                .Include(v => v.Detalles)
+                .ThenInclude(d => d.Producto)
+                .FirstOrDefaultAsync(v => v.Id == id);
+
+            if (venta == null)
+            {
+                return ResultadoOperacion.Fallo("Venta no encontrada.");
+            }
+
+            // Sin esta revisión, anular dos veces sumaría el stock dos veces
+            if (venta.FechaAnulacion != null)
+            {
+                return ResultadoOperacion.Fallo($"La venta N.º {venta.Numero} ya estaba anulada.");
+            }
+
+            // 4. Marcar la venta. No se borra ni se cambia su total
+            venta.FechaAnulacion = DateTime.UtcNow;
+            venta.UsuarioAnulacionId = usuarioId;
+            venta.MotivoAnulacion = motivo;
+
+            // 5. Regresar cada producto y dejar el rastro. Un producto inactivo también regresa
+            foreach (var detalle in venta.Detalles)
+            {
+                detalle.Producto.StockActual += detalle.Cantidad;
+
+                _db.MovimientosInventario.Add(new MovimientoInventario
+                {
+                    Producto = detalle.Producto,
+                    Tipo = TipoMovimiento.Anulacion,
+                    Cantidad = detalle.Cantidad,
+                    StockResultante = detalle.Producto.StockActual,
+                    Motivo = $"Venta N.º {venta.Numero}: {motivo}",
+                    VentaId = venta.Id,
+                    UsuarioId = usuarioId,
+                    Fecha = venta.FechaAnulacion.Value
+                });
+            }
+
+            await _db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return ResultadoOperacion.Ok(venta.Id);
+        }
+        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo(
+                "No se pudo anular la venta porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.");
+        }
+    }
+
+    // ==========================================
     // HISTORIAL
     // ==========================================
     public async Task<List<VentaListadoDto>> ListarAsync(string? usuarioId, int limite = 100)
@@ -221,6 +298,7 @@ public class VentaService : IVentaService
                 v.Fecha,
                 v.Total,
                 v.FormaPago,
+                v.FechaAnulacion,
                 v.UsuarioId,
                 Articulos = v.Detalles.Sum(d => d.Cantidad)
             })
@@ -236,6 +314,7 @@ public class VentaService : IVentaService
             Fecha = v.Fecha,
             Total = v.Total,
             FormaPago = v.FormaPago,
+            Anulada = v.FechaAnulacion != null,
             Articulos = v.Articulos,
             Vendedor = nombres.GetValueOrDefault(v.UsuarioId, "—")
         }).ToList();
@@ -258,6 +337,9 @@ public class VentaService : IVentaService
                 v.FormaPago,
                 v.MontoRecibido,
                 v.UsuarioId,
+                v.FechaAnulacion,
+                v.UsuarioAnulacionId,
+                v.MotivoAnulacion,
                 Lineas = v.Detalles.Select(d => new LineaVentaDto
                 {
                     Producto = d.Producto.Nombre,
@@ -274,7 +356,15 @@ public class VentaService : IVentaService
             return null;
         }
 
-        var nombres = await NombresDeUsuariosAsync(new List<string> { venta.UsuarioId });
+        // Quien vendió y, si está anulada, quien la anuló
+        var ids = new List<string> { venta.UsuarioId };
+
+        if (venta.UsuarioAnulacionId != null)
+        {
+            ids.Add(venta.UsuarioAnulacionId);
+        }
+
+        var nombres = await NombresDeUsuariosAsync(ids);
 
         return new VentaDetalleDto
         {
@@ -285,6 +375,11 @@ public class VentaService : IVentaService
             FormaPago = venta.FormaPago,
             MontoRecibido = venta.MontoRecibido,
             Vendedor = nombres.GetValueOrDefault(venta.UsuarioId, "—"),
+            FechaAnulacion = venta.FechaAnulacion,
+            AnuladaPor = venta.UsuarioAnulacionId == null
+                ? null
+                : nombres.GetValueOrDefault(venta.UsuarioAnulacionId, "—"),
+            MotivoAnulacion = venta.MotivoAnulacion,
             Lineas = venta.Lineas
         };
     }

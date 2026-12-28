@@ -19,6 +19,7 @@ Sistema web de gestión para mini markets y colmados de República Dominicana. V
 | Compras | Registra compras y ve el historial | Sin acceso |
 | Suplidores | Administra | Sin acceso |
 | Usuarios | Crea, activa y desactiva cajeros | Sin acceso |
+| Ventas | Registra ventas, ve todas y anula con motivo | Registra ventas y ve solo las suyas |
 
 ## Tecnologías
 
@@ -60,7 +61,7 @@ La cadena de conexión está en `MiniMarket.Web/appsettings.json`.
 
 En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
 
-Hay 57 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario y panel.
+Hay 64 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario y panel.
 
 ## Decisiones técnicas
 
@@ -70,3 +71,4 @@ Hay 57 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, sup
 - **Operaciones simultáneas:** ventas, compras y ajustes usan transacciones `Serializable`, para que dos operaciones no se pisen el stock.
 - **Precio histórico:** cada venta guarda el precio del momento, así que cambiar un producto no altera ventas anteriores.
 - **Pago calculado en el servidor:** el navegador envía la forma de pago y el monto recibido; el total y la devuelta los calcula el servicio.
+- **Anular en vez de borrar:** una venta anulada queda en el historial con fecha, usuario y motivo. El stock regresa con su propio movimiento.

@@ -981,4 +981,32 @@ td.text-end, th.text-end {
             padding-top: .75rem;
         }
     }
+
+    /* ---------- 11. Anular una venta ---------- */
+    .btn-danger {
+        --bs-btn-bg: var(--error);
+        --bs-btn-border-color: var(--error);
+        --bs-btn-hover-bg: #8C1D18;
+        --bs-btn-hover-border-color: #8C1D18;
+        --bs-btn-active-bg: #8C1D18;
+        --bs-btn-active-border-color: #8C1D18;
+    }
+
+    .anular {
+        margin-top: 1rem;
+    }
+
+        /* Sin el triángulo que el navegador pone a los <summary> */
+        .anular summary {
+            list-style: none;
+        }
+
+            .anular summary::-webkit-details-marker {
+                display: none;
+            }
+
+        /* Al abrir el formulario, el primer botón ya no hace falta */
+        .anular[open] summary {
+            display: none;
+        }
 }

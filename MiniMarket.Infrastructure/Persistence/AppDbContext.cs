@@ -235,6 +235,14 @@ namespace MiniMarket.Infrastructure.Persistence
                 .HasMaxLength(20)
                 .HasDefaultValue(FormaPago.Efectivo);
 
+            builder.Entity<Venta>()
+                .Property(v => v.UsuarioAnulacionId)
+                .HasMaxLength(450);
+
+            builder.Entity<Venta>()
+                .Property(v => v.MotivoAnulacion)
+                .HasMaxLength(200);
+
             builder.Entity<ApplicationUser>()
                 .Property(u => u.Nombre)
                 .HasMaxLength(150);

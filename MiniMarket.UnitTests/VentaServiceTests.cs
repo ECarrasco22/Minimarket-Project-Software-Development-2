@@ -381,4 +381,117 @@ public class VentaServiceTests
         Assert.False(resultado.Exitoso);
         Assert.Empty(ctx.Ventas.ToList());
     }
+
+    [Fact]
+    public async Task Anular_regresa_el_stock_y_deja_la_venta_en_el_historial()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+        var servicio = new VentaService(ctx);
+        var venta = await servicio.ConfirmarAsync(Venta(productoId, 3), "caja-1");
+
+        var resultado = await servicio.AnularAsync(venta.VentaId, "  Producto equivocado  ", "admin-1");
+
+        Assert.True(resultado.Exitoso);
+        Assert.Equal(10, ctx.Productos.Single().StockActual);
+
+        // Sigue en el historial, con su total original
+        var fila = (await servicio.ListarAsync(null)).Single();
+        Assert.True(fila.Anulada);
+        Assert.Equal(150, fila.Total);
+
+        var guardada = ctx.Ventas.Single();
+        Assert.NotNull(guardada.FechaAnulacion);
+        Assert.Equal("admin-1", guardada.UsuarioAnulacionId);
+        Assert.Equal("Producto equivocado", guardada.MotivoAnulacion);
+
+        var movimiento = ctx.MovimientosInventario.Single(m => m.Tipo == TipoMovimiento.Anulacion);
+        Assert.Equal(3, movimiento.Cantidad);
+        Assert.Equal(10, movimiento.StockResultante);
+        Assert.Equal(venta.VentaId, movimiento.VentaId);
+    }
+
+    [Fact]
+    public async Task No_se_puede_anular_dos_veces()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+        var servicio = new VentaService(ctx);
+        var venta = await servicio.ConfirmarAsync(Venta(productoId, 3), "caja-1");
+
+        await servicio.AnularAsync(venta.VentaId, "Error", "admin-1");
+        var segunda = await servicio.AnularAsync(venta.VentaId, "Error", "admin-1");
+
+        Assert.False(segunda.Exitoso);
+        Assert.Contains("ya estaba anulada", segunda.Errores[0]);
+
+        // El stock regresó una sola vez: 10, no 13
+        Assert.Equal(10, ctx.Productos.Single().StockActual);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public async Task Anular_exige_un_motivo(string? motivo)
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+        var servicio = new VentaService(ctx);
+        var venta = await servicio.ConfirmarAsync(Venta(productoId, 3), "caja-1");
+
+        var resultado = await servicio.AnularAsync(venta.VentaId, motivo, "admin-1");
+
+        Assert.False(resultado.Exitoso);
+        Assert.Equal(7, ctx.Productos.Single().StockActual);
+        Assert.Null(ctx.Ventas.Single().FechaAnulacion);
+    }
+
+    [Fact]
+    public async Task No_anula_ventas_de_otra_tienda()
+    {
+        var db = Guid.NewGuid().ToString();
+        int ventaId;
+
+        using (var ctx1 = CrearContexto(db, 1))
+        {
+            var productoId = await CrearProductoAsync(ctx1, "Arroz", 50, 10);
+            ventaId = (await new VentaService(ctx1).ConfirmarAsync(Venta(productoId, 3), "caja-1")).VentaId;
+        }
+
+        using (var ctx2 = CrearContexto(db, 2))
+        {
+            var resultado = await new VentaService(ctx2).AnularAsync(ventaId, "Error", "admin-2");
+
+            Assert.False(resultado.Exitoso);
+        }
+
+        using (var lectura = CrearContexto(db, 1))
+        {
+            Assert.Equal(7, lectura.Productos.Single().StockActual);
+            Assert.Null(lectura.Ventas.Single().FechaAnulacion);
+        }
+    }
+
+    [Fact]
+    public async Task Anular_regresa_el_stock_aunque_el_producto_este_inactivo()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+        var servicio = new VentaService(ctx);
+        var venta = await servicio.ConfirmarAsync(Venta(productoId, 3), "caja-1");
+        await new ProductoService(ctx).CambiarEstadoAsync(productoId, false);
+
+        var resultado = await servicio.AnularAsync(venta.VentaId, "Error", "admin-1");
+
+        Assert.True(resultado.Exitoso);
+        Assert.Equal(10, ctx.Productos.Single().StockActual);
+    }
 }

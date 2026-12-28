@@ -84,4 +84,20 @@ public class PanelServiceTests
         Assert.Equal(0, panel.TotalComprasHoy);
         Assert.Equal(0, panel.ProductosActivos);
     }
+
+    [Fact]
+    public async Task Las_ventas_anuladas_no_suman_en_el_panel()
+    {
+        using var ctx = CrearContexto(Guid.NewGuid().ToString(), 1);
+        await SembrarAsync(ctx);
+
+        // Se anula la venta de 250
+        ctx.Ventas.Single(v => v.Numero == 3).FechaAnulacion = InicioDelDia.AddHours(6);
+        await ctx.SaveChangesAsync();
+
+        var panel = await new PanelService(ctx).ObtenerAsync(null, InicioDelDia);
+
+        Assert.Equal(1, panel.VentasHoy);
+        Assert.Equal(100, panel.TotalVentasHoy);
+    }
 }
