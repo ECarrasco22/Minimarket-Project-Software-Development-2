@@ -2,6 +2,7 @@
     const pos = document.getElementById('pos');
     const urlBuscar = pos.dataset.buscarUrl;
     const urlConfirmar = pos.dataset.confirmarUrl;
+    const urlClientes = pos.dataset.clientesUrl;
     const token = document.querySelector('#tokenForm input[name="__RequestVerificationToken"]').value;
 
     const buscador = document.getElementById('buscador');
@@ -15,6 +16,9 @@
     const recibidoEl = document.getElementById('recibido');
     const billetesEl = document.getElementById('billetes');
     const devueltaEl = document.getElementById('devuelta');
+    const pagoFiado = document.getElementById('pagoFiado');
+    const clienteEl = document.getElementById('cliente');
+    const infoFiado = document.getElementById('infoFiado');
     const formas = document.querySelectorAll('input[name="formaPago"]');
 
     const BILLETES = [50, 100, 200, 500, 1000, 2000];
@@ -23,6 +27,7 @@
     let productos = [];   // la última lista que devolvió el buscador
     let temporizador = null;
     let total = 0;        // lo que suma el carrito
+    let clientes = [];    // a quiénes se les puede fiar
 
     // ---------- Ayudas ----------
     function dinero(n) {
@@ -219,8 +224,57 @@
 
     function pintarPago() {
         pagoEfectivo.hidden = formaElegida() !== 'Efectivo';
+        pagoFiado.hidden = formaElegida() !== 'Fiado';
         pintarBilletes();
         pintarDevuelta();
+        pintarFiado();
+    }
+
+    // ---------- Fiado ----------
+    // Se piden cada vez que se elige "Fiado", para tener la deuda al día
+    async function cargarClientes() {
+        const elegido = clienteEl.value;
+        try {
+            const resp = await fetch(urlClientes);
+            if (!resp.ok) throw new Error();
+            clientes = await resp.json();
+        } catch {
+            clientes = [];
+            mostrar('danger', 'No se pudieron cargar los clientes. Recarga la página.');
+        }
+
+        clienteEl.innerHTML = '<option value="">' +
+            (clientes.length === 0 ? 'No hay clientes activos' : 'Elige un cliente') + '</option>' +
+            clientes.map(function (c) {
+                return '<option value="' + c.id + '">' + esc(c.nombre) + '</option>';
+            }).join('');
+        clienteEl.value = clientes.some(function (c) { return String(c.id) === elegido; }) ? elegido : '';
+        pintarFiado();
+    }
+
+    function clienteElegido() {
+        return clientes.find(function (c) { return String(c.id) === clienteEl.value; });
+    }
+
+    function pasaDelLimite(c) {
+        return c.limiteCredito !== null && centavos(c.deuda) + centavos(total) > centavos(c.limiteCredito);
+    }
+
+    function pintarFiado() {
+        const c = clienteElegido();
+        const pasa = Boolean(c) && carrito.length > 0 && pasaDelLimite(c);
+
+        clienteEl.classList.toggle('is-invalid', pasa);
+        infoFiado.classList.toggle('falta', pasa);
+        if (!c) {
+            infoFiado.textContent = '';
+            return;
+        }
+
+        infoFiado.textContent =
+            (c.deuda < 0 ? 'Tiene RD$ ' + dinero(-c.deuda) + ' a favor.' : 'Debe RD$ ' + dinero(c.deuda) + '.') +
+            (carrito.length > 0 ? ' Con esta venta: RD$ ' + dinero(c.deuda + total) + '.' : '') +
+            (c.limiteCredito !== null ? ' Límite: RD$ ' + dinero(c.limiteCredito) + '.' : '');
     }
 
     // Botones con los billetes que alcanzan para pagar, para no tener que escribir
@@ -269,6 +323,7 @@
     // Deja el pago como al principio, listo para el próximo cliente
     function limpiarPago() {
         recibidoEl.value = '';
+        clienteEl.value = '';
         formas[0].checked = true;
     }
 
@@ -283,6 +338,18 @@
             }
             recibidoEl.classList.add('is-invalid');
             recibidoEl.focus();
+            return;
+        }
+
+        const cliente = clienteElegido();
+
+        if (forma === 'Fiado' && (!cliente || pasaDelLimite(cliente))) {
+            if (!cliente) {
+                infoFiado.textContent = 'Elige a qué cliente le vas a fiar.';
+                infoFiado.classList.add('falta');
+            }
+            clienteEl.classList.add('is-invalid');
+            clienteEl.focus();
             return;
         }
 
@@ -303,7 +370,8 @@
                         return { productoId: i.id, cantidad: i.cantidad };
                     }),
                     formaPago: forma,
-                    montoRecibido: forma === 'Efectivo' ? Number(recibidoEl.value) : null
+                    montoRecibido: forma === 'Efectivo' ? Number(recibidoEl.value) : null,
+                    clienteId: forma === 'Fiado' ? cliente.id : null
                 })
             });
 
@@ -311,6 +379,7 @@
 
             if (datos.ok) {
                 mostrar('success', 'Venta N.º ' + datos.numero + ' registrada. Total: RD$ ' + dinero(datos.total) + '.' +
+                    (forma === 'Fiado' ? ' Fiado a ' + esc(cliente.nombre) + '.' : '') +
                     (datos.devuelta > 0
                         ? '<div class="devuelta-final cifra">Devuelta: RD$ ' + dinero(datos.devuelta) + '</div>'
                         : ''));
@@ -337,7 +406,13 @@
         temporizador = setTimeout(buscar, 300);
     });
 
-    formas.forEach(function (f) { f.addEventListener('change', pintarPago); });
+    formas.forEach(function (f) {
+        f.addEventListener('change', function () {
+            pintarPago();
+            if (formaElegida() === 'Fiado') cargarClientes();
+        });
+    });
+    clienteEl.addEventListener('change', pintarFiado);
     recibidoEl.addEventListener('input', pintarDevuelta);
 
     btnConfirmar.addEventListener('click', confirmar);

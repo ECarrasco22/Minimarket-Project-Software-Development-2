@@ -5,7 +5,7 @@
 <div class="mb-3">
     <div class="fs-5"><strong>Venta N.º @Model.Numero</strong></div>
     <div class="text-muted">
-        @Model.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") · Atendió: @Model.Vendedor · Pago: @Model.FormaPago
+        @Model.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") · Atendió: @Model.Vendedor · Pago: @Model.FormaPago @(Model.Cliente != null ? $"a {Model.Cliente}" : "")
     </div>
 </div>
 
@@ -82,6 +82,9 @@
                         break;
                     case FormaPago.Transferencia:
                         <span>Devuelve también la transferencia al cliente.</span>
+                        break;
+                    case FormaPago.Fiado:
+                        <span>La deuda de @Model.Cliente baja <strong>RD$ @Model.Total.ToString("N2")</strong>.</span>
                         break;
                 }
                 <strong>No se puede deshacer.</strong>

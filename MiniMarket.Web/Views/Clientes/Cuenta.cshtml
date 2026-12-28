@@ -1,0 +1,112 @@
+﻿@using MiniMarket.Application.Models
+@model CuentaClienteDto
+@{
+    var c = Model.Cliente;
+    var esAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = $"Cuenta de {c.Nombre}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@c.Nombre</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a clientes</a>
+</div>
+
+<div class="cuenta">
+    <section class="panel">
+        <h2 class="h5 mb-0">@(c.Deuda < 0 ? "A su favor" : "Debe")</h2>
+        <p class="cuenta-deuda cifra">RD$ @Math.Abs(c.Deuda).ToString("N2")</p>
+        <p class="text-muted">
+            @(c.LimiteCredito is decimal limite ? $"Límite: RD$ {limite:N2}." : "Sin límite.")
+            @if (c.Telefono != null)
+            {
+                <span>Tel. @c.Telefono</span>
+            }
+            @if (!c.Activo)
+            {
+                <span class="d-block">Está inactivo: no se le puede fiar.</span>
+            }
+        </p>
+
+        @if (c.Deuda > 0)
+        {
+            <form asp-action="Abonar" asp-route-id="@c.Id" method="post"
+                  onsubmit="this.querySelector('[type=submit]').disabled = true">
+                <div class="mb-3">
+                    <label for="monto" class="form-label">Abono</label>
+                    <input type="number" id="monto" name="monto" class="form-control" required
+                           min="0.01" max="@c.Deuda.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                           step="0.01" inputmode="decimal" autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label for="formaPago" class="form-label">Forma de pago</label>
+                    <select id="formaPago" name="formaPago" class="form-select">
+                        <option>Efectivo</option>
+                        <option>Tarjeta</option>
+                        <option>Transferencia</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Registrar abono</button>
+            </form>
+        }
+    </section>
+
+    <section>
+        @if (!Model.Movimientos.Any())
+        {
+            <p class="text-muted">Todavía no se le ha fiado nada.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Concepto</th>
+                            <th class="text-end">Monto</th>
+                            <th class="text-end">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.Movimientos)
+                        {
+                            <tr>
+                                <td>@m.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
+                                <td>
+                                    @m.Concepto
+                                    <small class="d-block text-muted">Atendió: @m.Usuario</small>
+                                    @if (m.Anulado)
+                                    {
+                                        <small class="d-block text-danger fw-semibold">Anulado: @m.MotivoAnulacion</small>
+                                    }
+                                    else if (esAdmin && m.AbonoId != null)
+                                    {
+                                        <details class="anular-abono">
+                                            <summary>Anular abono</summary>
+                                            <form asp-action="AnularAbono" asp-route-id="@m.AbonoId" method="post">
+                                                <input type="text" name="motivo" class="form-control" required maxlength="200"
+                                                       placeholder="Motivo" aria-label="Motivo" autocomplete="off" />
+                                                <button type="submit" class="btn btn-sm btn-danger mt-2">Anular</button>
+                                            </form>
+                                        </details>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (m.Anulado)
+                                    {
+                                        <s class="text-muted">@m.Monto.ToString("+#,0.00;-#,0.00")</s>
+                                    }
+                                    else
+                                    {
+                                        @m.Monto.ToString("+#,0.00;-#,0.00")
+                                    }
+                                </td>
+                                <td class="text-end">@m.Saldo.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

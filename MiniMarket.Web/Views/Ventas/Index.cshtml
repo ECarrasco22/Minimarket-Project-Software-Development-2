@@ -42,7 +42,13 @@ else
                         {
                             <td>@v.Vendedor</td>
                         }
-                        <td>@v.FormaPago</td>
+                        <td>
+                            @v.FormaPago
+                            @if (v.Cliente != null)
+                            {
+                                <small class="d-block text-muted">@v.Cliente</small>
+                            }
+                        </td>
                         <td class="text-end">@v.Articulos</td>
                         <td class="text-end">
                             @if (v.Anulada)

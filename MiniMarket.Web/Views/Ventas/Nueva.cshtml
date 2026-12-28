@@ -11,7 +11,8 @@
 
 <div id="pos" class="pos"
      data-buscar-url="@Url.Action("BuscarProductos", "Ventas")"
-     data-confirmar-url="@Url.Action("Confirmar", "Ventas")">
+     data-confirmar-url="@Url.Action("Confirmar", "Ventas")"
+     data-clientes-url="@Url.Action("ParaFiar", "Clientes")">
 
     <section aria-label="Productos">
         <input type="search" id="buscador" class="form-control buscador"
@@ -34,6 +35,7 @@
                     <label><input type="radio" name="formaPago" value="Efectivo" checked /><span>Efectivo</span></label>
                     <label><input type="radio" name="formaPago" value="Tarjeta" /><span>Tarjeta</span></label>
                     <label><input type="radio" name="formaPago" value="Transferencia" /><span>Transferencia</span></label>
+                    <label><input type="radio" name="formaPago" value="Fiado" /><span>Fiado</span></label>
                 </div>
             </fieldset>
 
@@ -43,6 +45,12 @@
                        inputmode="decimal" autocomplete="off" aria-describedby="devuelta" />
                 <div id="billetes" class="billetes"></div>
                 <p id="devuelta" class="devuelta" aria-live="polite"></p>
+            </div>
+
+            <div id="pagoFiado" class="pago-fiado" hidden>
+                <label for="cliente" class="form-label">¿A quién le fías?</label>
+                <select id="cliente" class="form-select" aria-describedby="infoFiado"></select>
+                <p id="infoFiado" class="info-fiado" aria-live="polite"></p>
             </div>
         </div>
 
