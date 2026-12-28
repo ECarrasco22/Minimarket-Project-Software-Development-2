@@ -33,7 +33,9 @@ public class VentasController : Controller
     public async Task<IActionResult> Index()
     {
         var lista = await _ventas.ListarAsync(FiltroUsuario);
-        return View(lista);
+
+        // El servicio trae las 100 más recientes; aquí se muestran de menor a mayor
+        return View(lista.OrderBy(v => v.Numero).ToList());
     }
 
     // ==========================================

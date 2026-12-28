@@ -257,4 +257,23 @@ public class VentaServiceTests
         Assert.Equal(4, ctx.Productos.Single().StockActual);
         Assert.Empty(ctx.Ventas.ToList());
     }
+
+    [Fact]
+    public async Task El_limite_trae_las_ventas_mas_recientes()
+    {
+        var db = Guid.NewGuid().ToString();
+
+        using var ctx = CrearContexto(db, 1);
+        var productoId = await CrearProductoAsync(ctx, "Arroz", 50, 10);
+        var servicio = new VentaService(ctx);
+
+        await servicio.ConfirmarAsync(Items(productoId, 1), "usuario-1");
+        await servicio.ConfirmarAsync(Items(productoId, 1), "usuario-1");
+        await servicio.ConfirmarAsync(Items(productoId, 1), "usuario-1");
+
+        var ventas = await servicio.ListarAsync(null, limite: 2);
+
+        // De las ventas 1, 2 y 3 deben venir la 3 y la 2, nunca la 1
+        Assert.Equal(new[] { 3, 2 }, ventas.Select(v => v.Numero).ToArray());
+    }
 }
