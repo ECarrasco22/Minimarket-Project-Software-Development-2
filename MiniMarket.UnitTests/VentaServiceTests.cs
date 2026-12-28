@@ -22,6 +22,9 @@ public class VentaServiceTests
     // Crea un producto con ProductoService y devuelve su Id
     private async Task<int> CrearProductoAsync(AppDbContext ctx, string nombre, decimal precio, int stock)
     {
+        // Sin caja abierta no se puede cobrar en efectivo
+        await new CajaService(ctx).AbrirAsync(0, "usuario-1");
+
         await new ProductoService(ctx).CrearAsync(new ProductoGuardarDto
         {
             Nombre = nombre,

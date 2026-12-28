@@ -265,7 +265,9 @@ public class ClienteService : IClienteService
 
         try
         {
-            if (!await _db.Clientes.AnyAsync(c => c.Id == clienteId))
+            var cliente = await _db.Clientes.FirstOrDefaultAsync(c => c.Id == clienteId);
+
+            if (cliente == null)
             {
                 return ResultadoOperacion.Fallo("Cliente no encontrado.");
             }
@@ -280,6 +282,18 @@ public class ClienteService : IClienteService
             if (monto > deuda)
             {
                 return ResultadoOperacion.Fallo($"El abono es mayor que la deuda, que es RD$ {deuda:N2}.");
+            }
+
+            if (forma == FormaPago.Efectivo)
+            {
+                var caja = await _db.BuscarCajaAbiertaAsync();
+
+                if (caja == null)
+                {
+                    return ResultadoOperacion.Fallo("La caja está cerrada. Ábrela para recibir efectivo.");
+                }
+
+                _db.MoverEfectivo(caja, TipoMovimientoCaja.Abono, monto, $"Abono de {cliente.Nombre}", usuarioId);
             }
 
             _db.Abonos.Add(new Abono
@@ -308,43 +322,78 @@ public class ClienteService : IClienteService
     // ==========================================
     public async Task<ResultadoOperacion> AnularAbonoAsync(int abonoId, string? motivo, string usuarioId)
     {
-        var abono = await _db.Abonos.FirstOrDefaultAsync(a => a.Id == abonoId);
+        await using var transaccion = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable)
+            : await _db.Database.BeginTransactionAsync();
 
-        if (abono == null)
+        var clienteId = 0;
+
+        try
         {
-            return ResultadoOperacion.Fallo("Abono no encontrado.");
+            var abono = await _db.Abonos
+                .Include(a => a.Cliente)
+                .FirstOrDefaultAsync(a => a.Id == abonoId);
+
+            if (abono == null)
+            {
+                return ResultadoOperacion.Fallo("Abono no encontrado.");
+            }
+
+            clienteId = abono.ClienteId;
+            motivo = motivo?.Trim();
+
+            if (string.IsNullOrEmpty(motivo))
+            {
+                return FalloDeAbono("Escribe el motivo de la anulación.", clienteId);
+            }
+
+            if (motivo.Length > 200)
+            {
+                return FalloDeAbono("El motivo no puede superar los 200 caracteres.", clienteId);
+            }
+
+            if (abono.FechaAnulacion != null)
+            {
+                return FalloDeAbono("Ese abono ya estaba anulado.", clienteId);
+            }
+
+            // El efectivo sale de la caja que está abierta ahora
+            if (abono.FormaPago == FormaPago.Efectivo)
+            {
+                var caja = await _db.BuscarCajaAbiertaAsync();
+
+                if (caja == null)
+                {
+                    return FalloDeAbono("La caja está cerrada. Ábrela para anular un abono en efectivo.", clienteId);
+                }
+
+                _db.MoverEfectivo(caja, TipoMovimientoCaja.Anulacion, -abono.Monto,
+                    $"Anulación de un abono de {abono.Cliente.Nombre}", usuarioId);
+            }
+
+            // La deuda sube sola, porque se calcula sin los abonos anulados
+            abono.FechaAnulacion = DateTime.UtcNow;
+            abono.UsuarioAnulacionId = usuarioId;
+            abono.MotivoAnulacion = motivo;
+
+            await _db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return ResultadoOperacion.Ok(clienteId);
         }
-
-        motivo = motivo?.Trim();
-        string? error = null;
-
-        if (string.IsNullOrEmpty(motivo))
+        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
         {
-            error = "Escribe el motivo de la anulación.";
+            return FalloDeAbono(
+                "No se pudo anular el abono porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.",
+                clienteId);
         }
-        else if (motivo.Length > 200)
-        {
-            error = "El motivo no puede superar los 200 caracteres.";
-        }
-        else if (abono.FechaAnulacion != null)
-        {
-            error = "Ese abono ya estaba anulado.";
-        }
+    }
 
-        if (error != null)
-        {
-            // El Id permite volver a la cuenta del cliente aunque haya fallado
-            var fallo = ResultadoOperacion.Fallo(error);
-            fallo.Id = abono.ClienteId;
-            return fallo;
-        }
-
-        // La deuda sube sola, porque se calcula sin los abonos anulados
-        abono.FechaAnulacion = DateTime.UtcNow;
-        abono.UsuarioAnulacionId = usuarioId;
-        abono.MotivoAnulacion = motivo;
-        await _db.SaveChangesAsync();
-
-        return ResultadoOperacion.Ok(abono.ClienteId);
+    // El Id permite volver a la cuenta del cliente aunque haya fallado
+    private static ResultadoOperacion FalloDeAbono(string error, int clienteId)
+    {
+        var fallo = ResultadoOperacion.Fallo(error);
+        fallo.Id = clienteId;
+        return fallo;
     }
 }

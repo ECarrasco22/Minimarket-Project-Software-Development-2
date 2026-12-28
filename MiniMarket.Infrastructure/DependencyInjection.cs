@@ -42,6 +42,7 @@ namespace MiniMarket.Infrastructure
             services.AddScoped<IInventarioService, InventarioService>();
             services.AddScoped<IPanelService, PanelService>();
             services.AddScoped<IClienteService, ClienteService>();
+            services.AddScoped<ICajaService, CajaService>();
 
             return services;
         }

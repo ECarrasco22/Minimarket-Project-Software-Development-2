@@ -42,7 +42,9 @@ namespace MiniMarket.Infrastructure.Persistence
         public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
         public DbSet<Cliente> Clientes { get; set; }
         public DbSet<Abono> Abonos { get; set; }
+        public DbSet<Caja> Cajas { get; set; }
 
+        public DbSet<MovimientoCaja> MovimientosCaja { get; set; }
         private int? TiendaActual => _currentTenant.TiendaId;
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -285,6 +287,37 @@ namespace MiniMarket.Infrastructure.Persistence
             builder.Entity<DetalleVenta>()
                 .Property(d => d.CostoUnitario)
                 .HasPrecision(18, 2);
+
+            // ==========================================
+            // CAJA
+            // ==========================================
+
+            builder.Entity<Caja>(c =>
+            {
+                c.Property(x => x.MontoInicial).HasPrecision(18, 2);
+                c.Property(x => x.MontoContado).HasPrecision(18, 2);
+                c.Property(x => x.UsuarioAperturaId).HasMaxLength(450).IsRequired();
+                c.Property(x => x.UsuarioCierreId).HasMaxLength(450);
+                c.Property(x => x.Nota).HasMaxLength(250);
+
+                // La base de datos no permite dos cajas abiertas en la misma tienda
+                c.HasIndex(x => x.TiendaId)
+                    .IsUnique()
+                    .HasFilter("[FechaCierre] IS NULL");
+            });
+
+            builder.Entity<MovimientoCaja>(m =>
+            {
+                m.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+                m.Property(x => x.Monto).HasPrecision(18, 2);
+                m.Property(x => x.Concepto).HasMaxLength(250);
+                m.Property(x => x.UsuarioId).HasMaxLength(450).IsRequired();
+
+                m.HasOne(x => x.Caja)
+                    .WithMany(c => c.Movimientos)
+                    .HasForeignKey(x => x.CajaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
 
             // ==========================================
             // 8. FILTRO GLOBAL POR TIENDA

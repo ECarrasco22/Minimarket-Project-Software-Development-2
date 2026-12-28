@@ -96,6 +96,7 @@ public class VentaService : IVentaService
             // 6. Revisar el pago antes de tocar el stock. El total lo calcula el servidor
             var total = lineas.Sum(l => productos[l.ProductoId].PrecioVenta * l.Cantidad);
             decimal? montoRecibido = null;
+            Caja? caja = null;
 
             if (datos.FormaPago == FormaPago.Efectivo)
             {
@@ -105,6 +106,15 @@ public class VentaService : IVentaService
                 {
                     await transaccion.RollbackAsync();
                     return ResultadoVenta.Fallo(errorPago);
+                }
+
+                // El efectivo tiene que entrar en una caja abierta
+                caja = await _db.BuscarCajaAbiertaAsync();
+
+                if (caja == null)
+                {
+                    await transaccion.RollbackAsync();
+                    return ResultadoVenta.Fallo("La caja está cerrada. Ábrela para cobrar en efectivo.");
                 }
 
                 montoRecibido = datos.MontoRecibido;
@@ -174,6 +184,12 @@ public class VentaService : IVentaService
                     UsuarioId = usuarioId,
                     Fecha = venta.Fecha
                 });
+            }
+
+            // 10. A la caja entra el total: la devuelta sale del mismo dinero
+            if (caja != null)
+            {
+                _db.MoverEfectivo(caja, TipoMovimientoCaja.Venta, total, $"Venta N.º {venta.Numero}", usuarioId);
             }
 
             await _db.SaveChangesAsync();
@@ -285,6 +301,22 @@ public class VentaService : IVentaService
             if (venta.FechaAnulacion != null)
             {
                 return ResultadoOperacion.Fallo($"La venta N.º {venta.Numero} ya estaba anulada.");
+            }
+
+            // Si se pagó en efectivo, ese dinero sale de la caja que está abierta ahora,
+            // aunque la venta sea de otro día
+            if (venta.FormaPago == FormaPago.Efectivo)
+            {
+                var caja = await _db.BuscarCajaAbiertaAsync();
+
+                if (caja == null)
+                {
+                    return ResultadoOperacion.Fallo(
+                        "La caja está cerrada. Ábrela para devolver el efectivo de esta venta.");
+                }
+
+                _db.MoverEfectivo(caja, TipoMovimientoCaja.Anulacion, -venta.Total,
+                    $"Anulación de la venta N.º {venta.Numero}", usuarioId);
             }
 
             // 4. Marcar la venta. No se borra ni se cambia su total

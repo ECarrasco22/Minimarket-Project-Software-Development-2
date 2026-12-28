@@ -204,6 +204,53 @@ namespace MiniMarket.Infrastructure.Migrations
                     b.ToTable("Abonos");
                 });
 
+            modelBuilder.Entity("MiniMarket.Domain.Entities.Caja", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaApertura")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaCierre")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("MontoContado")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MontoInicial")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("TiendaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioAperturaId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UsuarioCierreId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TiendaId")
+                        .IsUnique()
+                        .HasFilter("[FechaCierre] IS NULL");
+
+                    b.ToTable("Cajas");
+                });
+
             modelBuilder.Entity("MiniMarket.Domain.Entities.Categoria", b =>
                 {
                     b.Property<int>("Id")
@@ -389,6 +436,49 @@ namespace MiniMarket.Infrastructure.Migrations
                     b.HasIndex("VentaId");
 
                     b.ToTable("DetallesVenta");
+                });
+
+            modelBuilder.Entity("MiniMarket.Domain.Entities.MovimientoCaja", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CajaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Concepto")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TiendaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CajaId");
+
+                    b.ToTable("MovimientosCaja");
                 });
 
             modelBuilder.Entity("MiniMarket.Domain.Entities.MovimientoInventario", b =>
@@ -801,6 +891,17 @@ namespace MiniMarket.Infrastructure.Migrations
                     b.Navigation("Venta");
                 });
 
+            modelBuilder.Entity("MiniMarket.Domain.Entities.MovimientoCaja", b =>
+                {
+                    b.HasOne("MiniMarket.Domain.Entities.Caja", "Caja")
+                        .WithMany("Movimientos")
+                        .HasForeignKey("CajaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Caja");
+                });
+
             modelBuilder.Entity("MiniMarket.Domain.Entities.MovimientoInventario", b =>
                 {
                     b.HasOne("MiniMarket.Domain.Entities.Producto", "Producto")
@@ -830,6 +931,11 @@ namespace MiniMarket.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Cliente");
+                });
+
+            modelBuilder.Entity("MiniMarket.Domain.Entities.Caja", b =>
+                {
+                    b.Navigation("Movimientos");
                 });
 
             modelBuilder.Entity("MiniMarket.Domain.Entities.Categoria", b =>

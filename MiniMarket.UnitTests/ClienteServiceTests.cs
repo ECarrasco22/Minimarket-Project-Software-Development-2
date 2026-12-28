@@ -21,6 +21,9 @@ public class ClienteServiceTests
 
     private static async Task<int> CrearClienteAsync(AppDbContext ctx, string nombre, decimal? limite = null)
     {
+        // Sin caja abierta no se reciben abonos en efectivo
+        await new CajaService(ctx).AbrirAsync(0, "admin-1");
+
         var resultado = await new ClienteService(ctx).CrearAsync(
             new ClienteGuardarDto { Nombre = nombre, LimiteCredito = limite });
 
