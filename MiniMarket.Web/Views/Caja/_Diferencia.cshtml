@@ -1,0 +1,14 @@
+﻿@using MiniMarket.Application.Models
+@model CajaDto
+@if (Model.Diferencia == 0)
+{
+    <span>Cuadró</span>
+}
+else if (Model.Diferencia > 0)
+{
+    <span class="estado estado-bajo">Sobran @Model.Diferencia?.ToString("N2")</span>
+}
+else
+{
+    <span class="estado estado-agotado">Faltan @((-Model.Diferencia)?.ToString("N2"))</span>
+}

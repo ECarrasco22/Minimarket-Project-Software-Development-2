@@ -5,14 +5,15 @@
 
 Sistema web de gestión para mini markets y colmados de República Dominicana. Varias tiendas usan la misma aplicación y cada una ve solo sus propios datos (multi-tenant).
 
-> Los módulos principales están completos. Siguen el rediseño de la interfaz y la publicación en internet.
+> Los módulos principales están completos. Siguen la facturación, el análisis de ventas y la publicación en internet.
 
 ## Módulos
 
 | Módulo | Admin | Caja |
 |---|---|---|
 | Panel de resumen | Ventas y compras de hoy de toda la tienda | Solo sus ventas de hoy |
-| Ventas | Registra ventas y ve todas | Registra ventas y ve solo las suyas |
+| Ventas | Registra ventas, ve todas y anula con motivo | Registra ventas y ve solo las suyas |
+| Caja | Abre, cierra, ve el monto esperado y el historial de cierres | Abre, cuenta y cierra, sin ver el monto esperado |
 | Clientes y fiado | Administra clientes y límites, registra y anula abonos | Fía, consulta cuentas y registra abonos |
 | Inventario | Consulta stock, ajusta con motivo y ve los movimientos | Consulta stock |
 | Productos | Crea, edita, activa y desactiva | Consulta los activos, sin ver el costo |
@@ -61,7 +62,7 @@ La cadena de conexión está en `MiniMarket.Web/appsettings.json`.
 
 En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
 
-Hay 79 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario y panel.
+Hay 89 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado y caja.
 
 ## Decisiones técnicas
 

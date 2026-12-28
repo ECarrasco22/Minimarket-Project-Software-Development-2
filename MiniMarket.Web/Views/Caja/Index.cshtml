@@ -1,0 +1,94 @@
+﻿@using MiniMarket.Application.Models
+@model CajaDto?
+@{
+    ViewData["Title"] = "Caja";
+    var esAdmin = User.IsInRole(Roles.Admin);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Caja</h1>
+    @if (esAdmin)
+    {
+        <a asp-action="Historial" class="btn btn-outline-secondary">Cierres anteriores</a>
+    }
+</div>
+
+@if (Model == null)
+{
+    <div class="cuenta">
+        <section class="panel">
+            <h2 class="h5">Abrir la caja</h2>
+            <p class="text-muted">Cuenta el efectivo que hay en la gaveta antes de empezar a vender.</p>
+
+            <form asp-action="Abrir" method="post">
+                <div class="mb-3">
+                    <label for="monto" class="form-label">Monto inicial</label>
+                    <input type="number" id="monto" name="monto" class="form-control" required
+                           min="0" step="0.01" inputmode="decimal" autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Abrir caja</button>
+            </form>
+        </section>
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        Abierta el @Model.FechaApertura.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt") por @Model.AbiertaPor,
+        con RD$ @Model.MontoInicial.ToString("N2").
+    </p>
+
+    <div class="cuenta">
+        <div class="caja-formularios">
+            <section class="panel">
+                <h2 class="h5">Entrada o salida de efectivo</h2>
+
+                <form asp-action="Mover" method="post"
+                      onsubmit="this.querySelector('[type=submit]').disabled = true">
+                    <div class="mb-3">
+                        <label for="esEntrada" class="form-label">Tipo</label>
+                        <select id="esEntrada" name="esEntrada" class="form-select">
+                            <option value="false">Salida: se saca dinero</option>
+                            <option value="true">Entrada: se agrega dinero</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="montoMovimiento" class="form-label">Monto</label>
+                        <input type="number" id="montoMovimiento" name="monto" class="form-control" required
+                               min="0.01" step="0.01" inputmode="decimal" autocomplete="off" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="motivo" class="form-label">Motivo</label>
+                        <input type="text" id="motivo" name="motivo" class="form-control" required maxlength="250"
+                               autocomplete="off" placeholder="Ej.: pago del hielo, más cambio" />
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100">Registrar</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2 class="h5">Cerrar la caja</h2>
+                <p class="text-muted">Cuenta todo el efectivo de la gaveta, incluido el monto inicial.</p>
+
+                <form asp-action="Cerrar" method="post"
+                      onsubmit="return confirm('¿Cerrar la caja? No se puede volver a abrir.');">
+                    <div class="mb-3">
+                        <label for="contado" class="form-label">Efectivo contado</label>
+                        <input type="number" id="contado" name="contado" class="form-control" required
+                               min="0" step="0.01" inputmode="decimal" autocomplete="off" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="nota" class="form-label">Nota (opcional)</label>
+                        <input type="text" id="nota" name="nota" class="form-control" maxlength="250" autocomplete="off" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Cerrar caja</button>
+                </form>
+            </section>
+        </div>
+
+        @if (esAdmin)
+        {
+            <partial name="_Resumen" model="Model" />
+        }
+    </div>
+}

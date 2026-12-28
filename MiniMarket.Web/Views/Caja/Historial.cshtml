@@ -1,0 +1,51 @@
+﻿@using MiniMarket.Application.Models
+@model List<CajaDto>
+@{
+    ViewData["Title"] = "Cierres de caja";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Cierres de caja</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la caja</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Todavía no se ha cerrado ninguna caja.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Apertura</th>
+                    <th>Cierre</th>
+                    <th>Cerró</th>
+                    <th class="text-end">Debía haber</th>
+                    <th class="text-end">Contado</th>
+                    <th class="text-end">Diferencia</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.FechaApertura.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td>@c.FechaCierre?.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td>@c.CerradaPor</td>
+                        <td class="text-end">@c.Esperado.ToString("N2")</td>
+                        <td class="text-end">@c.MontoContado?.ToString("N2")</td>
+                        <td class="text-end"><partial name="_Diferencia" model="c" /></td>
+                        <td class="text-end">
+                            <a asp-action="Detalle" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted small">Se muestran los últimos 100 cierres.</p>
+}

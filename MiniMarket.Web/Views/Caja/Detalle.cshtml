@@ -1,0 +1,24 @@
+﻿@using MiniMarket.Application.Models
+@model CajaDto
+@{
+    ViewData["Title"] = "Detalle de la caja";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Caja del @Model.FechaApertura.AHoraLocal().ToString("dd/MM/yyyy")</h1>
+    <a asp-action="Historial" class="btn btn-outline-secondary">Volver a los cierres</a>
+</div>
+
+<p class="text-muted">
+    La abrió @Model.AbiertaPor el @Model.FechaApertura.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt").
+    @if (Model.FechaCierre is DateTime cierre)
+    {
+        <span>La cerró @Model.CerradaPor el @cierre.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt").</span>
+    }
+    @if (Model.Nota != null)
+    {
+        <span class="d-block">Nota: @Model.Nota</span>
+    }
+</p>
+
+<partial name="_Resumen" model="Model" />

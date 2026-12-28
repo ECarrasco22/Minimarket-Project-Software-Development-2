@@ -1,0 +1,80 @@
+﻿@using MiniMarket.Application.Models
+@using MiniMarket.Domain.Enums
+@model CajaDto
+@{
+    decimal Suma(TipoMovimientoCaja tipo) => Model.Movimientos.Where(m => m.Tipo == tipo).Sum(m => m.Monto);
+
+    var filas = new (string Texto, decimal Monto)[]
+    {
+        ("Monto inicial", Model.MontoInicial),
+        ("Ventas en efectivo", Suma(TipoMovimientoCaja.Venta)),
+        ("Abonos en efectivo", Suma(TipoMovimientoCaja.Abono)),
+        ("Entradas", Suma(TipoMovimientoCaja.Entrada)),
+        ("Salidas", Suma(TipoMovimientoCaja.Salida)),
+        ("Anulaciones", Suma(TipoMovimientoCaja.Anulacion))
+    };
+}
+
+<section>
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <tbody>
+                @foreach (var fila in filas)
+                {
+                    <tr>
+                        <td>@fila.Texto</td>
+                        <td class="text-end">@fila.Monto.ToString("N2")</td>
+                    </tr>
+                }
+                <tr>
+                    <th>Debe haber</th>
+                    <th class="text-end">@Model.Esperado.ToString("N2")</th>
+                </tr>
+                @if (Model.MontoContado is decimal contado)
+                {
+                    <tr>
+                        <td>Contado</td>
+                        <td class="text-end">@contado.ToString("N2")</td>
+                    </tr>
+                    <tr>
+                        <th>Diferencia</th>
+                        <th class="text-end"><partial name="_Diferencia" model="Model" /></th>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5">Movimientos</h2>
+
+    @if (!Model.Movimientos.Any())
+    {
+        <p class="text-muted">Todavía no ha entrado ni salido efectivo.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Concepto</th>
+                        <th>Usuario</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Movimientos)
+                    {
+                        <tr>
+                            <td>@m.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
+                            <td>@m.Concepto</td>
+                            <td>@m.Usuario</td>
+                            <td class="text-end">@m.Monto.ToString("+#,0.00;-#,0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

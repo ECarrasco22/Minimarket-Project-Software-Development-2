@@ -12,9 +12,11 @@ public class VentasController : Controller
 {
     private readonly IVentaService _ventas;
     private readonly IProductoService _productos;
+    private readonly ICajaService _caja;
 
-    public VentasController(IVentaService ventas, IProductoService productos)
+    public VentasController(IVentaService ventas, IProductoService productos, ICajaService caja)
     {
+        _caja = caja;
         _ventas = ventas;
         _productos = productos;
     }
@@ -42,8 +44,10 @@ public class VentasController : Controller
     // PANTALLA DE NUEVA VENTA
     // ==========================================
     [HttpGet]
-    public IActionResult Nueva()
+    public async Task<IActionResult> Nueva()
     {
+        // Para avisar antes de llenar el carrito, y no al momento de cobrar
+        ViewData["CajaCerrada"] = await _caja.ObtenerAbiertaAsync() == null;
         return View();
     }
 

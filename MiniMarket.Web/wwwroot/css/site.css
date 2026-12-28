@@ -1055,3 +1055,10 @@ td.text-end, th.text-end {
     }
 }
 
+
+/* ---------- 13. Caja ---------- */
+.caja-formularios {
+    display: grid;
+    gap: 1.25rem;
+}
+

@@ -6,7 +6,13 @@
     <h1 class="h3 mb-0">Nueva venta</h1>
     <a asp-action="Index" class="btn btn-outline-secondary">Ver historial</a>
 </div>
-
+@if (ViewData["CajaCerrada"] is true)
+{
+    <div class="alert alert-warning">
+        La caja está cerrada. <a asp-controller="Caja" asp-action="Index" class="alert-link">Ábrela</a>
+        para cobrar en efectivo.
+    </div>
+}
 <div id="mensaje" aria-live="polite"></div>
 
 <div id="pos" class="pos"

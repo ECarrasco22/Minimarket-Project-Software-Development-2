@@ -12,6 +12,11 @@
 		<path d="M2 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 6h6M16 10h6M18 14h4"/>
 	</symbol>
   <symbol id="usuarios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.200.8 3.5 2.700 3.5 5.5"/></symbol>
+	<symbol id="caja" viewBox="0 0 24 24">
+		<rect x="2.5" y="6.5" width="19" height="11" rx="1"/>
+		<circle cx="12" cy="12" r="2.5"/>
+		<path d="M6 10v4M18 10v4"/>
+	</symbol>
   <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="cuenta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol>
 </svg>
