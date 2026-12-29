@@ -58,7 +58,7 @@
         else
         {
             <div class="table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle lista-movil">
                     <thead>
                         <tr>
                             <th>Fecha</th>
@@ -72,7 +72,7 @@
                         {
                             <tr>
                                 <td>@m.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
-                                <td>
+                                <td class="fila-titulo">
                                     @m.Concepto
                                     <small class="d-block text-muted">Atendió: @m.Usuario</small>
                                     @if (m.Anulado)
@@ -91,7 +91,7 @@
                                         </details>
                                     }
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end fila-monto">
                                     @if (m.Anulado)
                                     {
                                         <s class="text-muted">@m.Monto.ToString("+#,0.00;-#,0.00")</s>
@@ -101,7 +101,7 @@
                                         @m.Monto.ToString("+#,0.00;-#,0.00")
                                     }
                                 </td>
-                                <td class="text-end">@m.Saldo.ToString("N2")</td>
+                                <td class="text-end" data-nombre="Saldo:">@m.Saldo.ToString("N2")</td>
                             </tr>
                         }
                     </tbody>

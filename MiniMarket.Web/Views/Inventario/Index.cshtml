@@ -46,7 +46,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th class="d-none d-md-table-cell">Código</th>
@@ -66,10 +66,10 @@ else
                 {
                     <tr>
                         <td class="d-none d-md-table-cell">@p.Codigo</td>
-                        <td>@p.Nombre</td>
+                        <td class="fila-titulo">@p.Nombre</td>
                         <td class="d-none d-md-table-cell">@p.CategoriaNombre</td>
-                        <td class="text-end">@p.StockActual</td>
-                        <td class="text-end">@p.StockMinimo</td>
+                        <td class="text-end fila-monto" data-nombre="Stock:">@p.StockActual</td>
+                        <td class="text-end" data-nombre="Mínimo:">@p.StockMinimo</td>
                         <td>
                             @if (p.StockActual == 0)
                             {
@@ -86,7 +86,7 @@ else
                         </td>
                         @if (esAdmin)
                         {
-                            <td class="text-end text-nowrap">
+                            <td class="text-end text-nowrap fila-acciones">
                                 <a asp-action="Ajustar" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Ajustar</a>
                                 <a asp-action="Movimientos" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Movimientos</a>
                             </td>

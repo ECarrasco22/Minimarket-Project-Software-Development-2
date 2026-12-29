@@ -17,7 +17,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th>N.º</th>
@@ -33,13 +33,13 @@ else
                 @foreach (var c in Model)
                 {
                     <tr>
-                        <td>@c.Numero</td>
+                        <td class="fila-titulo" data-nombre="Compra N.º">@c.Numero</td>
                         <td>@c.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
                         <td>@c.Suplidor</td>
                         <td>@c.RegistradaPor</td>
-                        <td class="text-end">@c.Articulos</td>
-                        <td class="text-end">@c.Total.ToString("N2")</td>
-                        <td class="text-end">
+                        <td class="text-end" data-nombre="Artículos:">@c.Articulos</td>
+                        <td class="text-end fila-monto">@c.Total.ToString("N2")</td>
+                        <td class="text-end fila-acciones">
                             <button type="button" class="btn btn-sm btn-outline-primary btn-detalle"
                                     data-url="@Url.Action("Detalle", "Compras", new { id = c.Id })">
                                 Ver detalle

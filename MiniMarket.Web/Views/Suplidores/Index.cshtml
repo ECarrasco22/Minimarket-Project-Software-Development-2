@@ -11,7 +11,7 @@
 </div>
 
 <form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-sm-6 col-md-4">
+    <div class="col col-sm-6 col-md-4">
         <input type="text" name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por nombre, teléfono o correo" />
     </div>
     <div class="col-auto">
@@ -30,7 +30,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th>Nombre</th>
@@ -45,10 +45,10 @@ else
                 @foreach (var s in Model)
                 {
                     <tr>
-                        <td>@s.Nombre</td>
+                        <td class="fila-titulo">@s.Nombre</td>
                         <td>@s.Telefono</td>
                         <td>@s.Correo</td>
-                        <td>@s.CantidadCompras</td>
+                        <td data-nombre="Compras:">@s.CantidadCompras</td>
                         <td>
                             @if (s.Activo)
                             {
@@ -59,7 +59,7 @@ else
                                 <span class="estado estado-inactivo">Inactivo</span>
                             }
                         </td>
-                        <td class="text-end text-nowrap">
+                        <td class="text-end text-nowrap fila-acciones">
                             <a asp-action="Editar" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Editar</a>
 
                             <form asp-action="CambiarEstado" method="post" class="d-inline">

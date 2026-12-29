@@ -12,10 +12,10 @@
 </div>
 
 <form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-sm-6 col-md-4">
+    <div class="col-12 col-sm-6 col-md-4">
         <input type="text" name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por nombre o código" />
     </div>
-    <div class="col-sm-6 col-md-3">
+    <div class="col col-sm-6 col-md-3">
         <select name="categoriaId" asp-items="ViewBag.Categorias" class="form-select">
             <option value="">Todas las categorías</option>
         </select>
@@ -36,7 +36,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th class="d-none d-md-table-cell">Código</th>
@@ -55,12 +55,12 @@ else
                 {
                     <tr>
                         <td class="d-none d-md-table-cell">@p.Codigo</td>
-                        <td>@p.Nombre</td>
+                        <td class="fila-titulo">@p.Nombre</td>
                         <td class="d-none d-md-table-cell">@p.CategoriaNombre</td>
-                        <td class="text-end">@p.PrecioVenta.ToString("N2")</td>
+                        <td class="text-end fila-monto">@p.PrecioVenta.ToString("N2")</td>
                         <td class="d-none d-md-table-cell">@(p.TasaItbis == TasaItbis.Exento ? "Exento" : $"{p.TasaItbis.Porcentaje()} %")</td>
-                        <td class="text-end">@p.CostoCompra.ToString("N2")</td>
-                        <td class="text-end">
+                        <td class="text-end" data-nombre="Costo:">@p.CostoCompra.ToString("N2")</td>
+                        <td class="text-end" data-nombre="Stock:">
                             @p.StockActual
                             @if (p.StockBajo)
                             {
@@ -77,7 +77,7 @@ else
                                 <span class="estado estado-inactivo">Inactivo</span>
                             }
                         </td>
-                        <td class="text-end text-nowrap">
+                        <td class="text-end text-nowrap fila-acciones">
                             <a asp-action="Editar" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Editar</a>
 
                             <form asp-action="CambiarEstado" method="post" class="d-inline">

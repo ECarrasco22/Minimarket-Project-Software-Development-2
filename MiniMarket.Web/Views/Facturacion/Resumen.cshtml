@@ -83,7 +83,7 @@ else
     {
         <h2 class="h5 mt-4">Comprobantes</h2>
         <div class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle lista-movil">
                 <thead>
                     <tr>
                         <th>Tipo</th>
@@ -98,12 +98,12 @@ else
                     @foreach (var c in Model.Comprobantes)
                     {
                         <tr>
-                            <td>@c.Tipo.Nombre()</td>
-                            <td>@c.Primero</td>
-                            <td>@c.Ultimo</td>
-                            <td class="text-end">@c.Emitidos</td>
-                            <td>@(c.Anulados.Any() ? string.Join(", ", c.Anulados) : "—")</td>
-                            <td class="text-end">@c.Total.ToString("N2")</td>
+                            <td class="fila-titulo">@c.Tipo.Nombre()</td>
+                            <td data-nombre="Del">@c.Primero</td>
+                            <td data-nombre="Al">@c.Ultimo</td>
+                            <td class="text-end" data-nombre="Emitidos:">@c.Emitidos</td>
+                            <td data-nombre="Anulados:">@(c.Anulados.Any() ? string.Join(", ", c.Anulados) : "—")</td>
+                            <td class="text-end fila-monto">@c.Total.ToString("N2")</td>
                         </tr>
                     }
                 </tbody>

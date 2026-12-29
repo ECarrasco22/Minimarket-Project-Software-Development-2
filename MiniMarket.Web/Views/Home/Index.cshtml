@@ -34,7 +34,7 @@
         else
         {
             <div class="table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle lista-movil">
                     <thead>
                         <tr>
                             <th>N.º</th>
@@ -50,13 +50,13 @@
                         @foreach (var v in Model.UltimasVentas)
                         {
                             <tr>
-                                <td>@v.Numero</td>
+                                <td class="fila-titulo" data-nombre="Venta N.º">@v.Numero</td>
                                 <td>@v.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
                                 @if (esAdmin)
                                 {
                                     <td>@v.Vendedor</td>
                                 }
-                                <td class="text-end">
+                                <td class="text-end fila-monto">
                                     @if (v.Anulada)
                                     {
                                         <s class="text-muted">@v.Total.ToString("N2")</s>

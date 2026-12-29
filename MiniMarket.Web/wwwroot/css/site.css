@@ -238,6 +238,11 @@ td.text-end, th.text-end {
     margin-inline: 0;
 }
 
+/* Un formulario demasiado ancho cuesta más de llenar */
+.row > .panel {
+    max-width: 56rem;
+}
+
 .table {
     --bs-table-bg: transparent;
     --bs-table-color: var(--tinta);
@@ -438,8 +443,13 @@ td.text-end, th.text-end {
     }
 
 .contenido {
-    max-width: 90rem;
     padding: 1.25rem 1rem 2rem;
+}
+
+/* En un monitor la pantalla se usa completa. El tope es para los muy anchos (más de 1920) */
+.con-menu .contenido, .barra {
+    max-width: 120rem;
+    margin-inline: auto;
 }
 
 /* Computadora: el menú se queda fijo a la izquierda, con el icono sobre el nombre */
@@ -468,7 +478,6 @@ td.text-end, th.text-end {
     }
 
     .barra {
-        max-width: 90rem;
         padding: 1rem 2rem 0;
         color: var(--tinta);
         background: none;
@@ -1344,4 +1353,135 @@ td.text-end, th.text-end {
 [data-bs-theme="dark"] .form-check-input:checked {
     background-color: #2C8A5C;
     border-color: var(--accion);
+}
+
+/* ---------- 17. Tablas en el celular y la tableta ---------- */
+/* Cada fila se vuelve una ficha: arriba el nombre y el monto, luego los datos
+   y abajo los botones. Desde 992px, con el menú a la vista, sigue siendo una tabla */
+@media (max-width: 991.98px) {
+    .lista-movil, .lista-movil > tbody {
+        display: block;
+    }
+
+        /* Los títulos de las columnas se quitan de la vista, no de los lectores de pantalla */
+        .lista-movil > thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .lista-movil > tbody > tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: .25rem 1rem;
+            padding: .875rem 1rem;
+            border-bottom: 1px solid var(--linea);
+        }
+
+            .lista-movil > tbody > tr:last-child {
+                border-bottom: 0;
+            }
+
+            /* Corta la línea después del nombre y el monto */
+            .lista-movil > tbody > tr::after {
+                content: '';
+                order: 1;
+                flex: 0 0 100%;
+            }
+
+            .lista-movil > tbody > tr > td {
+                order: 2;
+                display: block;
+                padding: 0;
+                border: 0;
+                color: var(--tinta-suave);
+                font-size: .875rem;
+                text-align: left !important;
+            }
+
+                .lista-movil > tbody > tr > td:empty {
+                    display: none;
+                }
+
+        .lista-movil td[data-nombre]::before {
+            content: attr(data-nombre) ' ';
+        }
+
+        .lista-movil > tbody > tr > .fila-titulo {
+            order: 0;
+            flex: 1;
+            min-width: 0;
+            color: var(--tinta);
+            font-size: 1rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .lista-movil .fila-titulo small {
+            font-weight: 400;
+        }
+
+        .lista-movil > tbody > tr > .fila-monto {
+            order: 0;
+            color: var(--tinta);
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: right !important;
+        }
+
+        .lista-movil .fila-monto[data-nombre]::before {
+            color: var(--tinta-suave);
+            font-size: .875rem;
+            font-weight: 400;
+        }
+
+        .lista-movil > tbody > tr > .fila-acciones {
+            order: 3;
+            display: flex;
+            flex: 0 0 100%;
+            gap: .5rem;
+            margin-top: .5rem;
+        }
+
+            /* Una fila sin botones no deja el hueco */
+            .lista-movil > tbody > tr > .fila-acciones:not(:has(*)) {
+                display: none;
+            }
+
+        .lista-movil .fila-acciones .btn {
+            min-height: 2.75rem;
+            padding-inline: .875rem;
+        }
+
+    /* La de Inicio ya está dentro de un panel */
+    .inicio .lista-movil > tbody > tr {
+        padding-inline: 0;
+    }
+
+        .inicio .lista-movil > tbody > tr > td {
+            padding: 0;
+        }
+
+    /* Si el título y el botón no caben juntos, el botón baja */
+    .contenido > .d-flex {
+        flex-wrap: wrap;
+    }
+}
+
+/* ---------- 18. Monitores anchos ---------- */
+@media (min-width: 1600px) {
+    .inicio {
+        grid-template-columns: minmax(0, 1fr) 30rem;
+    }
+
+    .pos {
+        grid-template-columns: minmax(0, 1fr) 28rem;
+    }
+
+    .cuenta {
+        grid-template-columns: 28rem minmax(0, 1fr);
+    }
 }

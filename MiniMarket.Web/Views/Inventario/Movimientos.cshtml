@@ -17,7 +17,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th>Fecha</th>
@@ -34,10 +34,10 @@ else
                 {
                     <tr>
                         <td>@m.Fecha.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
-                        <td>@m.Producto</td>
+                        <td class="fila-titulo">@m.Producto</td>
                         <td>@m.Tipo</td>
-                        <td class="text-end @(m.Cantidad > 0 ? "text-success" : "text-danger")">@m.Cantidad.ToString("+0;-0")</td>
-                        <td class="text-end">@m.StockResultante</td>
+                        <td class="text-end fila-monto @(m.Cantidad > 0 ? "text-success" : "text-danger")">@m.Cantidad.ToString("+0;-0")</td>
+                        <td class="text-end" data-nombre="Quedaron:">@m.StockResultante</td>
                         <td>@m.Motivo</td>
                         <td>@m.Usuario</td>
                     </tr>

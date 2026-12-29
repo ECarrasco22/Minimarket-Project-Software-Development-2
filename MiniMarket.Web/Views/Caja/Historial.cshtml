@@ -16,7 +16,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th>Apertura</th>
@@ -32,13 +32,13 @@ else
                 @foreach (var c in Model)
                 {
                     <tr>
-                        <td>@c.FechaApertura.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
-                        <td>@c.FechaCierre?.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
-                        <td>@c.CerradaPor</td>
-                        <td class="text-end">@c.Esperado.ToString("N2")</td>
-                        <td class="text-end">@c.MontoContado?.ToString("N2")</td>
-                        <td class="text-end"><partial name="_Diferencia" model="c" /></td>
-                        <td class="text-end">
+                        <td class="fila-titulo" data-nombre="Abrió">@c.FechaApertura.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td data-nombre="Cerró:">@c.FechaCierre?.AHoraLocal().ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td data-nombre="Por">@c.CerradaPor</td>
+                        <td class="text-end" data-nombre="Debía haber:">@c.Esperado.ToString("N2")</td>
+                        <td class="text-end" data-nombre="Contado:">@c.MontoContado?.ToString("N2")</td>
+                        <td class="text-end fila-monto"><partial name="_Diferencia" model="c" /></td>
+                        <td class="text-end fila-acciones">
                             <a asp-action="Detalle" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a>
                         </td>
                     </tr>

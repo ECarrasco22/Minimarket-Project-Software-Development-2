@@ -17,7 +17,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th>N.º</th>
@@ -36,7 +36,7 @@ else
                 @foreach (var v in Model)
                 {
                     <tr>
-                        <td>
+                        <td class="fila-titulo" data-nombre="Venta N.º">
                             @v.Numero
                             @if (v.Ncf != null)
                             {
@@ -55,8 +55,8 @@ else
                                 <small class="d-block text-muted">@v.Cliente</small>
                             }
                         </td>
-                        <td class="text-end">@v.Articulos</td>
-                        <td class="text-end">
+                        <td class="text-end" data-nombre="Artículos:">@v.Articulos</td>
+                        <td class="text-end fila-monto">
                             @if (v.Anulada)
                             {
                                 <s class="text-muted">@v.Total.ToString("N2")</s>
@@ -67,7 +67,7 @@ else
                                 @v.Total.ToString("N2")
                             }
                         </td>
-                        <td class="text-end">
+                        <td class="text-end fila-acciones">
                             <button type="button" class="btn btn-sm btn-outline-primary btn-detalle"
                                     data-url="@Url.Action("Detalle", "Ventas", new { id = v.Id })">
                                 Ver detalle

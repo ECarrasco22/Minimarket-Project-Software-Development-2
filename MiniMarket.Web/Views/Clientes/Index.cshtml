@@ -16,7 +16,7 @@
 </div>
 
 <form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-sm-6 col-md-4">
+    <div class="col col-sm-6 col-md-4">
         <input type="text" name="busqueda" value="@busqueda" class="form-control"
                placeholder="Buscar por nombre o teléfono" aria-label="Buscar por nombre o teléfono" />
     </div>
@@ -40,7 +40,7 @@ else
     <p>Por cobrar: <strong>RD$ @porCobrar.ToString("N2")</strong></p>
 
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle lista-movil">
             <thead>
                 <tr>
                     <th>Nombre</th>
@@ -54,7 +54,7 @@ else
                 @foreach (var c in Model)
                 {
                     <tr>
-                        <td>
+                        <td class="fila-titulo">
                             @c.Nombre
                             @if (!c.Activo)
                             {
@@ -62,8 +62,8 @@ else
                             }
                         </td>
                         <td>@c.Telefono</td>
-                        <td class="text-end">@(c.LimiteCredito?.ToString("N2") ?? "Sin límite")</td>
-                        <td class="text-end">
+                        <td class="text-end" data-nombre="Límite:">@(c.LimiteCredito?.ToString("N2") ?? "Sin límite")</td>
+                        <td class="text-end fila-monto" data-nombre="Debe:">
                             @if (c.Deuda < 0)
                             {
                                 <span>@((-c.Deuda).ToString("N2")) a favor</span>
@@ -73,7 +73,7 @@ else
                                 <span class="@(c.Deuda > 0 ? "fw-semibold" : "text-muted")">@c.Deuda.ToString("N2")</span>
                             }
                         </td>
-                        <td class="text-end text-nowrap">
+                        <td class="text-end text-nowrap fila-acciones">
                             <a asp-action="Cuenta" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Ver cuenta</a>
 
                             @if (esAdmin)
