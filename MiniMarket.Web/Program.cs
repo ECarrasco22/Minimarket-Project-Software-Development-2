@@ -6,6 +6,13 @@ using MiniMarket.Infrastructure.Identity;
 using MiniMarket.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+var cargarDemo = args.Contains(ComandoDemo.Argumento);
+
+if (cargarDemo)
+{
+    // Sin esto, la consola mostraría miles de INSERT
+    builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+}
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -32,6 +39,13 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     await RoleSeeder.SeedAsync(scope.ServiceProvider);
+
+    if (cargarDemo)
+    {
+        // Carga los datos y termina, sin abrir la página
+        await ComandoDemo.EjecutarAsync(scope.ServiceProvider);
+        return;
+    }
 }
 
 // Configure the HTTP request pipeline.

@@ -68,13 +68,16 @@ Necesitas Visual Studio con la carga de trabajo **Desarrollo de ASP.NET y web**,
 6. Pulsa **F5**. La aplicación abre en `https://localhost:7200`.
 7. Registra una tienda. Ese primer usuario queda como Admin y puede crear cajeros en **Usuarios**.
 
+### Datos de ejemplo
+
+Elige el perfil **Cargar demo** en la lista junto al botón de ejecutar y pulsa **Ctrl+F5**. **Borra toda la base de datos** y la llena con un colmado inventado: seis meses de ventas, compras, fiado y cierres de caja. Antes de borrar pide confirmación.
 La contraseña de la base de datos nunca va en `appsettings.json`, porque ese archivo se sube a GitHub.
 
 ## Pruebas
 
 En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
 
-Hay 118 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado, caja, facturación y análisis.
+Hay 128 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado, caja, facturación, análisis y los datos de ejemplo.
 
 ## Decisiones técnicas
 
