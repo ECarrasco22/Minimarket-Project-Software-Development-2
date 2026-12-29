@@ -1,7 +1,7 @@
 ﻿@{
     var conSesion = User.Identity?.IsAuthenticated == true;
     var esAdmin = User.IsInRole(Roles.Admin);
-    var tienda = User.FindFirst(AppClaims.TiendaNombre)?.Value ?? "MiniMarket";
+    var tienda = User.FindFirst(AppClaims.TiendaNombre)?.Value ?? "Colmify";
     var usuario = User.FindFirst(AppClaims.UsuarioNombre)?.Value ?? User.Identity?.Name;
 
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -40,6 +40,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#12372A" />
     <title>@ViewData["Title"] - @tienda</title>
+    <link rel="icon" href="~/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="~/img/colmify-icono.svg" type="image/svg+xml" />
     <script type="importmap"></script>
     <script src="~/js/tema.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -55,6 +57,9 @@
                         data-bs-target="#menu" aria-label="Cerrar menú"></button>
             </div>
             <div class="offcanvas-body d-block">
+                <a asp-controller="Home" asp-action="Index" class="menu-logo d-none d-lg-block">
+                    <img src="~/img/colmify-simbolo.svg" width="44" height="44" alt="Colmify, ir al inicio" />
+                </a>
                 <ul class="menu-enlaces">
                     @foreach (var opcion in menu)
                     {
@@ -100,7 +105,10 @@
     }
     else
     {
-        <header class="marca">MiniMarket</header>
+        <header class="marca">
+            <img src="~/img/colmify-logo.svg" class="marca-logo" alt="Colmify" />
+            <img src="~/img/entrada.svg" class="marca-dibujo" alt="" />
+        </header>
     }
 
     <main class="contenido">

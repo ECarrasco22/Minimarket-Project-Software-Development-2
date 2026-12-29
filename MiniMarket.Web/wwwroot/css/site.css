@@ -88,7 +88,7 @@ body {
 }
 
 /* Títulos condensados, como el rótulo de un comercio */
-h1, .h1, .h3, .barra-tienda, .menu-titulo, .marca {
+h1, .h1, .h3, .barra-tienda, .menu-titulo {
     font-stretch: 75%;
     font-weight: 700;
 }
@@ -345,6 +345,17 @@ td.text-end, th.text-end {
     font-size: 1.375rem;
 }
 
+/* Símbolo de Colmify encima de las opciones, solo en computadora */
+.menu-logo {
+    width: fit-content;
+    margin: 0 auto .75rem;
+    border-radius: var(--radio);
+}
+
+    .menu-logo img {
+        display: block;
+    }
+
 .menu-enlaces {
     display: flex;
     flex-direction: column;
@@ -486,11 +497,23 @@ td.text-end, th.text-end {
 }
 
 .marca {
-    padding: 1.5rem 1rem;
-    color: #fff;
+    display: flow-root; /* sin esto, el margen del logo deja una franja blanca arriba */
     background: var(--menu);
-    font-size: 2.5rem;
-    line-height: 1;
+}
+
+.marca-logo {
+    display: block;
+    width: 11rem;
+    margin: 1.25rem 1rem;
+}
+
+/* Se ve la parte de arriba del dibujo: el toldo y los tramos */
+.marca-dibujo {
+    display: block;
+    width: 100%;
+    height: 9rem;
+    object-fit: cover;
+    object-position: top;
 }
 
 .sin-sesion .contenido {
@@ -503,7 +526,7 @@ td.text-end, th.text-end {
     border: 0;
 }
 
-/* Computadora: el nombre ocupa la mitad izquierda, como un letrero */
+/* Computadora: el frente del colmado ocupa la izquierda, con el logo de letrero */
 @media (min-width: 992px) {
     .sin-sesion {
         display: grid;
@@ -514,12 +537,19 @@ td.text-end, th.text-end {
         position: sticky;
         top: 0;
         display: flex;
-        align-items: flex-end;
+        flex-direction: column;
         height: 100vh;
-        padding: 3rem;
-        font-size: clamp(5rem, 9vw, 9rem);
-        font-stretch: 62%;
-        letter-spacing: -.02em;
+    }
+
+    .marca-logo {
+        width: min(72%, 26rem);
+        margin: 2.5rem;
+    }
+
+    /* El dibujo ocupa todo el alto que deja libre el logo */
+    .marca-dibujo {
+        flex: 1;
+        min-height: 0;
     }
 
     .sin-sesion .contenido {
