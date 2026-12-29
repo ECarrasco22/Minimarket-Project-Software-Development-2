@@ -39,7 +39,7 @@ public class CargadorDemo
         avisar("Creando la tienda, los usuarios y el catálogo...");
         var tienda = new Tienda
         {
-            Nombre = "Colmado y Frituras La Poderosa",
+            Nombre = "Colmado y Frituras Kakarotto",
             Rnc = "000000000",
             Direccion = "Calle de Ejemplo 45, Santo Domingo",
             Telefono = "809-555-0100",
@@ -50,7 +50,7 @@ public class CargadorDemo
 
         var equipo = new EquipoDemo(
             await CrearUsuarioAsync(tienda, "María Adames", CorreoAdmin, Roles.Admin, password),
-            await CrearUsuarioAsync(tienda, "Sócrates Paulino", CorreoManana, Roles.Caja, password),
+            await CrearUsuarioAsync(tienda, "Hipólito Carrasco", CorreoManana, Roles.Caja, password),
             await CrearUsuarioAsync(tienda, "Yudelka Rosario", CorreoTarde, Roles.Caja, password));
 
         await LlenarAsync(tienda.Id, equipo, ahoraUtc, DiasDeVentas, VentasPorDia, avisar);
