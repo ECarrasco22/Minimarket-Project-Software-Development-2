@@ -41,6 +41,7 @@
     <meta name="theme-color" content="#12372A" />
     <title>@ViewData["Title"] - @tienda</title>
     <script type="importmap"></script>
+    <script src="~/js/tema.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -77,7 +78,10 @@
             </button>
 
             <span class="barra-tienda">@tienda</span>
-
+            <button type="button" id="cambiarTema" class="barra-boton" aria-label="Cambiar a modo oscuro">
+                <svg class="icono icono-oscuro" aria-hidden="true"><use href="@(iconos)#oscuro"></use></svg>
+                <svg class="icono icono-claro" aria-hidden="true"><use href="@(iconos)#claro"></use></svg>
+            </button>
             <div class="dropdown">
                 <button type="button" class="barra-boton" data-bs-toggle="dropdown" aria-expanded="false"
                         aria-label="Cuenta de @usuario">

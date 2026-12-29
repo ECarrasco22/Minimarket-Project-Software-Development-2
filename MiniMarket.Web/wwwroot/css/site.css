@@ -17,19 +17,26 @@
 :root {
     --menu: #12372A; /* menú y pantalla de entrada */
     --menu-texto: #DCE9E2;
+    --menu-activo: #fff; /* fondo de la opción en la que estás */
     --accion: #0B6B43; /* botones y enlaces */
     --accion-oscuro: #084F32;
     --accion-suave: #E3F1E9;
+    --sobre-accion: #fff; /* letra encima de un botón lleno */
     --etiqueta: #FFD84A; /* SOLO para el total a cobrar */
+    --sobre-etiqueta: #14231C;
     --tinta: #14231C;
     --tinta-suave: #53645B;
     --fondo: #F3F6F4;
+    --superficie: #fff; /* paneles, tablas, campos y ventanas */
     --linea: #D9E1DC;
     --borde-control: #7F9187;
+    --borde-boton: #A9B8AF;
     --radio: .5rem; /* la misma esquina en botones, campos y paneles */
     --aviso: #8A5200;
     --aviso-suave: #FBF0DC;
+    --sobre-aviso: #6B4000;
     --error: #B3261E;
+    --error-oscuro: #8C1D18;
     --error-suave: #FBE9E7;
     /* Variables de Bootstrap: al cambiarlas cambia todo lo que las usa */
     --bs-font-sans-serif: 'Archivo', system-ui, 'Segoe UI', sans-serif;
@@ -42,6 +49,36 @@
     --bs-link-hover-color-rgb: 8, 79, 50;
     --bs-danger-rgb: 179, 38, 30;
     --bs-success-rgb: 11, 107, 67;
+}
+
+/* Modo oscuro: los mismos nombres con otros valores. El resto del archivo no cambia.
+   Solo en pantalla: al imprimir, el papel siempre sale en claro */
+@media screen {
+    [data-bs-theme="dark"] {
+        --menu: #0B2119;
+        --menu-activo: #CFE3D8;
+        --accion: #55C48D;
+        --accion-oscuro: #7DD8AA; /* al pasar el ratón: aquí se aclara */
+        --accion-suave: #1C3A2C;
+        --sobre-accion: #06251A;
+        --tinta: #E4ECE8;
+        --tinta-suave: #A2B2AA;
+        --fondo: #101714;
+        --superficie: #19221E;
+        --linea: #2E3A34;
+        --borde-control: #6F8178;
+        --borde-boton: #52635A;
+        --aviso: #F0B75E;
+        --aviso-suave: #38290F;
+        --sobre-aviso: #F6D59B;
+        --error: #FF9C92;
+        --error-oscuro: #FFBAB3;
+        --error-suave: #442220;
+        --bs-link-color-rgb: 85, 196, 141;
+        --bs-link-hover-color-rgb: 125, 216, 170;
+        --bs-danger-rgb: 255, 156, 146;
+        --bs-success-rgb: 85, 196, 141;
+    }
 }
 
 /* ---------- 3. Base ---------- */
@@ -104,6 +141,9 @@ td.text-end, th.text-end {
 }
 
 .btn-primary, .btn-success {
+    --bs-btn-color: var(--sobre-accion);
+    --bs-btn-hover-color: var(--sobre-accion);
+    --bs-btn-active-color: var(--sobre-accion);
     --bs-btn-bg: var(--accion);
     --bs-btn-border-color: var(--accion);
     --bs-btn-hover-bg: var(--accion-oscuro);
@@ -118,8 +158,8 @@ td.text-end, th.text-end {
 
 .btn-outline-primary, .btn-outline-secondary, .btn-outline-success, .btn-outline-danger {
     --bs-btn-color: var(--accion);
-    --bs-btn-bg: #fff;
-    --bs-btn-border-color: #A9B8AF;
+    --bs-btn-bg: var(--superficie);
+    --bs-btn-border-color: var(--borde-boton);
     --bs-btn-hover-color: var(--accion-oscuro);
     --bs-btn-hover-bg: var(--accion-suave);
     --bs-btn-hover-border-color: var(--accion);
@@ -148,14 +188,14 @@ td.text-end, th.text-end {
 
 .form-control, .form-select {
     min-height: 2.75rem;
-    background-color: #fff;
+    background-color: var(--superficie);
     border-color: var(--borde-control);
 }
 
     .form-control:focus, .form-select:focus, .form-check-input:focus {
-        background-color: #fff;
+        background-color: var(--superficie);
         border-color: var(--accion);
-        box-shadow: 0 0 0 3px rgba(11, 107, 67, .25);
+        box-shadow: 0 0 0 3px rgba(var(--bs-success-rgb), .25);
     }
 
     .form-control:focus-visible, .form-select:focus-visible {
@@ -168,7 +208,7 @@ td.text-end, th.text-end {
     }
 
 .form-check-input {
-    background-color: #fff;
+    background-color: var(--superficie);
     border-color: var(--borde-control);
 }
 
@@ -184,7 +224,7 @@ td.text-end, th.text-end {
 
 /* ---------- 5. Paneles, tablas y avisos ---------- */
 .panel, .card, main .table-responsive {
-    background: #fff;
+    background: var(--superficie);
     border: 1px solid var(--linea);
     border-radius: var(--radio);
 }
@@ -226,13 +266,13 @@ td.text-end, th.text-end {
 }
 
 .modal-content {
-    --bs-modal-bg: #fff;
+    --bs-modal-bg: var(--superficie);
     border: 0;
     border-radius: var(--radio);
 }
 
 .dropdown-menu {
-    --bs-dropdown-bg: #fff;
+    --bs-dropdown-bg: var(--superficie);
 }
 
 .modal-title {
@@ -246,17 +286,17 @@ td.text-end, th.text-end {
 
 .alert-success {
     --bs-alert-bg: var(--accion-suave);
-    --bs-alert-color: #0A4A30;
+    --bs-alert-color: var(--accion-oscuro);
 }
 
 .alert-danger {
     --bs-alert-bg: var(--error-suave);
-    --bs-alert-color: #8C1D18;
+    --bs-alert-color: var(--error-oscuro);
 }
 
 .alert-warning {
     --bs-alert-bg: var(--aviso-suave);
-    --bs-alert-color: #6B4000;
+    --bs-alert-color: var(--sobre-aviso);
 }
 
 /* Estados: lo normal se lee sin color. El color queda para lo que pide atención */
@@ -332,8 +372,8 @@ td.text-end, th.text-end {
     }
 
     .menu-enlace.activo {
-        color: var(--menu);
-        background: #fff;
+        color: #12372A;
+        background: var(--menu-activo);
     }
 
 .menu :focus-visible, .barra :focus-visible {
@@ -442,7 +482,7 @@ td.text-end, th.text-end {
 
 /* ---------- 7. Entrar y registrar tienda ---------- */
 .sin-sesion {
-    background: #fff;
+    background: var(--superficie);
 }
 
 .marca {
@@ -600,7 +640,7 @@ td.text-end, th.text-end {
     border: 1px solid var(--linea);
     border-radius: var(--radio);
     color: var(--tinta);
-    background: #fff;
+    background: var(--superficie);
     text-align: left;
 }
 
@@ -709,7 +749,7 @@ td.text-end, th.text-end {
     border: 1px solid var(--borde-control);
     border-radius: var(--radio);
     justify-self: start;
-    background: #fff;
+    background: var(--superficie);
 }
 
     .cantidad button, .quitar {
@@ -728,7 +768,7 @@ td.text-end, th.text-end {
         }
 
         .cantidad button:disabled {
-            color: #A9B8AF;
+            color: var(--borde-boton);
         }
 
     .cantidad input {
@@ -778,7 +818,7 @@ td.text-end, th.text-end {
     z-index: 10;
     margin: 0 -1rem -2rem;
     padding: .75rem 1rem;
-    background: #fff;
+    background: var(--superficie);
     border-top: 1px solid var(--linea);
 }
 
@@ -792,11 +832,12 @@ td.text-end, th.text-end {
     margin-bottom: .75rem;
     padding: .375rem .875rem;
     border-radius: .25rem;
-    color: var(--tinta);
+    color: var(--sobre-etiqueta);
     background: var(--etiqueta);
 }
 
 .total-compra {
+    color: var(--tinta);
     background: var(--fondo);
 }
 
@@ -839,7 +880,7 @@ td.text-end, th.text-end {
         /* Lo que ocupa el encabezado: así el total nunca queda fuera de la pantalla */
         max-height: calc(100vh - 10rem);
         overflow: hidden;
-        background: #fff;
+        background: var(--superficie);
         border: 1px solid var(--linea);
         border-radius: var(--radio);
     }
@@ -986,12 +1027,15 @@ td.text-end, th.text-end {
 
 /* ---------- 11. Anular una venta ---------- */
 .btn-danger {
+    --bs-btn-color: var(--superficie);
+    --bs-btn-hover-color: var(--superficie);
+    --bs-btn-active-color: var(--superficie);
     --bs-btn-bg: var(--error);
     --bs-btn-border-color: var(--error);
-    --bs-btn-hover-bg: #8C1D18;
-    --bs-btn-hover-border-color: #8C1D18;
-    --bs-btn-active-bg: #8C1D18;
-    --bs-btn-active-border-color: #8C1D18;
+    --bs-btn-hover-bg: var(--error-oscuro);
+    --bs-btn-hover-border-color: var(--error-oscuro);
+    --bs-btn-active-bg: var(--error-oscuro);
+    --bs-btn-active-border-color: var(--error-oscuro);
 }
 
 .anular {
@@ -1250,4 +1294,24 @@ td.text-end, th.text-end {
         grid-template-columns: 1fr 1fr;
         align-items: start;
     }
+}
+
+/* ---------- 16. Botón de modo claro y oscuro ---------- */
+/* Se ve el dibujo del modo al que vas a cambiar */
+.icono-claro {
+    display: none;
+}
+
+[data-bs-theme="dark"] .icono-claro {
+    display: inline;
+}
+
+[data-bs-theme="dark"] .icono-oscuro {
+    display: none;
+}
+
+/* La marca blanca de las casillas no se lee sobre el verde claro */
+[data-bs-theme="dark"] .form-check-input:checked {
+    background-color: #2C8A5C;
+    border-color: var(--accion);
 }

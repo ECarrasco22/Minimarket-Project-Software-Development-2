@@ -21,6 +21,7 @@ public class CrearCajeroViewModel
     public string Password { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
+    [Required(ErrorMessage = "Confirma la contraseña.")]
     [Compare(nameof(Password), ErrorMessage = "Las contraseñas no coinciden.")]
     [Display(Name = "Confirmar contraseña")]
     public string ConfirmarPassword { get; set; } = string.Empty;

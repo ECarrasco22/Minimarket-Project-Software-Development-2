@@ -5,7 +5,7 @@
 
 Sistema web de gestión para mini markets y colmados de República Dominicana. Varias tiendas usan la misma aplicación y cada una ve solo sus propios datos (multi-tenant).
 
-> Los módulos principales están completos. Siguen el modo oscuro y la publicación en internet.
+> Los módulos principales están completos. Sigue la publicación en internet.
 
 ## Módulos
 
@@ -81,3 +81,4 @@ Hay 118 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, su
 - **ITBIS incluido:** el precio de venta ya trae el impuesto. Cada línea guarda la tasa y el monto de ese día, así que cambiar un producto no altera facturas anteriores.
 - **Comprobantes sin saltos:** el número se toma en la misma transacción que la venta. Si la venta falla, el número no se gasta.
 - **Ganancia sin adivinar:** es lo vendido menos el ITBIS y el costo de ese día. Las ventas que no guardaron esos datos se informan aparte, no se cuentan como ganancia.
+- **Modo oscuro con variables:** todos los colores están al inicio de `site.css`. El modo oscuro solo cambia esos valores, y lo impreso siempre sale en claro.
