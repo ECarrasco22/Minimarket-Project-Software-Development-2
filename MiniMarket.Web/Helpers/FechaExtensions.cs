@@ -9,6 +9,6 @@
         public static DateTime InicioDeHoyUtc() => DateTime.UtcNow.AHoraLocal().Date.AddHours(4);
 
         // Lo mismo, para cualquier día
-        public static DateTime InicioEnUtc(this DateOnly dia) => dia.ToDateTime(TimeOnly.MinValue).AddHours(4);
+        public static DateTime InicioEnUtc(this DateOnly dia) => dia.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(4);
     }
 }

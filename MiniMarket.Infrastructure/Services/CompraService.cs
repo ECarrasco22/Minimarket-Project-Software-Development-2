@@ -177,7 +177,7 @@ public class CompraService : ICompraService
             await transaccion.CommitAsync();
             return ResultadoCompra.Ok(compra.Id, compra.Numero, compra.Total);
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             // Dos operaciones simultáneas chocaron (número repetido o bloqueo).
             // Al salir del método, "await using" deshace la transacción

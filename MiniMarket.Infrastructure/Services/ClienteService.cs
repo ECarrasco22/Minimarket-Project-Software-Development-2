@@ -310,7 +310,7 @@ public class ClienteService : IClienteService
 
             return ResultadoOperacion.Ok(clienteId);
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             return ResultadoOperacion.Fallo(
                 "No se pudo guardar el abono porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.");
@@ -381,7 +381,7 @@ public class ClienteService : IClienteService
 
             return ResultadoOperacion.Ok(clienteId);
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             return FalloDeAbono(
                 "No se pudo anular el abono porque otra operación modificó los datos al mismo tiempo. Inténtalo de nuevo.",

@@ -103,7 +103,7 @@ namespace MiniMarket.Infrastructure.Persistence
             builder.Entity<Producto>()
                 .HasIndex(p => new { p.TiendaId, p.Codigo })
                 .IsUnique()
-                .HasFilter("[Codigo] IS NOT NULL");
+                .HasFilter("\"Codigo\" IS NOT NULL");
 
             builder.Entity<Venta>()
                 .HasIndex(v => new { v.TiendaId, v.Numero })
@@ -306,7 +306,7 @@ namespace MiniMarket.Infrastructure.Persistence
                 // La base de datos no permite dos cajas abiertas en la misma tienda
                 c.HasIndex(x => x.TiendaId)
                     .IsUnique()
-                    .HasFilter("[FechaCierre] IS NULL");
+                    .HasFilter("\"FechaCierre\" IS NULL");
             });
 
             builder.Entity<MovimientoCaja>(m =>
@@ -351,7 +351,7 @@ namespace MiniMarket.Infrastructure.Persistence
                 // Un comprobante no se puede repetir en la misma tienda
                 v.HasIndex(x => new { x.TiendaId, x.Ncf })
                     .IsUnique()
-                    .HasFilter("[Ncf] IS NOT NULL");
+                    .HasFilter("\"Ncf\" IS NOT NULL");
             });
 
             builder.Entity<SecuenciaComprobante>(s =>
@@ -359,6 +359,21 @@ namespace MiniMarket.Infrastructure.Persistence
                 s.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
                 s.HasIndex(x => new { x.TiendaId, x.Tipo }).IsUnique();
             });
+
+            // ==========================================
+            // TEXTOS QUE NO DISTINGUEN MAYÚSCULAS
+            // ==========================================
+
+            // Con citext, "arroz" encuentra "Arroz" y no se puede repetir "VÍVERES".
+            // es-x-icu ordena en español: la ñ va después de la n
+            builder.HasPostgresExtension("citext");
+
+            builder.Entity<Producto>().Property(p => p.Nombre).HasColumnType("citext").UseCollation("es-x-icu");
+            builder.Entity<Producto>().Property(p => p.Codigo).HasColumnType("citext");
+            builder.Entity<Categoria>().Property(c => c.Nombre).HasColumnType("citext").UseCollation("es-x-icu");
+            builder.Entity<Cliente>().Property(c => c.Nombre).HasColumnType("citext").UseCollation("es-x-icu");
+            builder.Entity<Suplidor>().Property(s => s.Nombre).HasColumnType("citext").UseCollation("es-x-icu");
+            builder.Entity<Suplidor>().Property(s => s.Correo).HasColumnType("citext");
 
             // ==========================================
             // 8. FILTRO GLOBAL POR TIENDA
@@ -402,7 +417,7 @@ namespace MiniMarket.Infrastructure.Persistence
             {
                 if (entry.State == EntityState.Added)
                 {
-                    if (tienda.HasValue) 
+                    if (tienda.HasValue)
                     {
                         entry.Entity.TiendaId = tienda.Value;
                     }

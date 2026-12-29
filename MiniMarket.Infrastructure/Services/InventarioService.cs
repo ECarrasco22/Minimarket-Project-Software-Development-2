@@ -90,7 +90,7 @@ public class InventarioService : IInventarioService
 
             return ResultadoOperacion.Ok();
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             // Otra venta, compra o ajuste tocó el producto en el mismo instante.
             // Al salir del método, "await using" deshace la transacción

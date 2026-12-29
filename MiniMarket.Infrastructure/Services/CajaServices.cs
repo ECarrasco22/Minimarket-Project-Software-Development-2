@@ -142,7 +142,7 @@ public class CajaService : ICajaService
 
             return ResultadoOperacion.Ok(caja.Id);
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             return ResultadoOperacion.Fallo(Choque);
         }
@@ -194,7 +194,7 @@ public class CajaService : ICajaService
 
             return ResultadoOperacion.Ok(caja.Id);
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             return ResultadoOperacion.Fallo(Choque);
         }
@@ -241,7 +241,7 @@ public class CajaService : ICajaService
 
             return ResultadoOperacion.Ok(caja.Id);
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             return ResultadoOperacion.Fallo(Choque);
         }

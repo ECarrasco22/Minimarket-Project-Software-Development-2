@@ -15,7 +15,7 @@ namespace MiniMarket.Infrastructure
         {
             // A) DbContext
             services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+            options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
 
             // B) Identity

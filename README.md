@@ -27,7 +27,7 @@ Sistema web de gestión para mini markets y colmados de República Dominicana. V
 ## Tecnologías
 
 - C# y .NET 10, ASP.NET Core MVC (Razor)
-- Entity Framework Core 10 y SQL Server (LocalDB)
+- Entity Framework Core 10 y PostgreSQL (Neon)
 - ASP.NET Core Identity
 - Bootstrap 5
 - xUnit con EF Core InMemory
@@ -44,21 +44,31 @@ Sistema web de gestión para mini markets y colmados de República Dominicana. V
 
 ## Cómo ejecutarlo
 
-Necesitas Visual Studio con la carga de trabajo **Desarrollo de ASP.NET y web**, el SDK de .NET 10 y SQL Server LocalDB.
+Necesitas Visual Studio con la carga de trabajo **Desarrollo de ASP.NET y web**, el SDK de .NET 10 y una base de datos PostgreSQL. Sirve la gratis de [Neon](https://neon.com).
 
 1. Clona el repositorio y abre `MiniMarketSaaS.slnx` en Visual Studio.
 2. Clic derecho en `MiniMarket.Web` y elige **Establecer como proyecto de inicio**.
-3. Abre **Herramientas > Administrador de paquetes NuGet > Consola del Administrador de paquetes**.
-4. En **Proyecto predeterminado** elige `MiniMarket.Infrastructure` y ejecuta:
+3. Clic derecho en `MiniMarket.Web`, elige **Administrar secretos de usuario** y pega tu conexión:
+
+   ```json
+   {
+     "ConnectionStrings": {
+       "DefaultConnection": "Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull;Channel Binding=Require"
+     }
+   }
+   ```
+
+4. Abre **Herramientas > Administrador de paquetes NuGet > Consola del Administrador de paquetes**.
+5. En **Proyecto predeterminado** elige `MiniMarket.Infrastructure` y ejecuta:
 
    ```powershell
    Update-Database
    ```
 
-5. Pulsa **F5**. La aplicación abre en `https://localhost:7200`.
-6. Registra una tienda. Ese primer usuario queda como Admin y puede crear cajeros en **Usuarios**.
+6. Pulsa **F5**. La aplicación abre en `https://localhost:7200`.
+7. Registra una tienda. Ese primer usuario queda como Admin y puede crear cajeros en **Usuarios**.
 
-La cadena de conexión está en `MiniMarket.Web/appsettings.json`.
+La contraseña de la base de datos nunca va en `appsettings.json`, porque ese archivo se sube a GitHub.
 
 ## Pruebas
 

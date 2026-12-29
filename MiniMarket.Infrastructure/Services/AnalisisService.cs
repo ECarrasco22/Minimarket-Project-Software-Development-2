@@ -45,7 +45,7 @@ public class AnalisisService : IAnalisisService
         return analisis;
     }
 
-    private static DateTime InicioEnUtc(DateOnly dia) => dia.ToDateTime(TimeOnly.MinValue).AddHours(-HorasUtc);
+    private static DateTime InicioEnUtc(DateOnly dia) => dia.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(-HorasUtc);
 
     // Todo el análisis parte de aquí, para que ninguna parte olvide excluir las anuladas
     private IQueryable<Venta> VentasEntre(DateTime inicio, DateTime fin)

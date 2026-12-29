@@ -147,7 +147,7 @@ public class FacturacionService : IFacturacionService
 
             return ResultadoOperacion.Ok(secuencia.Id);
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex.InnerException is DbUpdateException)
+        catch (Exception ex) when (ex.EsChoque())
         {
             return ResultadoOperacion.Fallo(
                 "No se pudo guardar la secuencia porque se estaba usando en ese momento. Inténtalo de nuevo.");
