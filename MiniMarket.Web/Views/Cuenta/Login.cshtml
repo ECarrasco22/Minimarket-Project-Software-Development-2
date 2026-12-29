@@ -34,9 +34,22 @@
             ¿No tienes cuenta?
             <a asp-action="Registro">Registrar nueva tienda</a>
         </p>
+
+        <form asp-action="Probar" method="post" id="probar" class="border-top pt-3">
+            <button type="submit" class="btn btn-outline-primary w-100">Probar con datos de ejemplo</button>
+            <p class="text-muted small mt-2 mb-0">Sin registrarte. Entras como Admin a un colmado inventado, solo para ti.</p>
+        </form>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Crear la tienda tarda unos segundos: avisa y evita el doble clic
+        document.getElementById('probar').addEventListener('submit', function () {
+            const boton = this.querySelector('button');
+            boton.disabled = true;
+            boton.textContent = 'Preparando tu colmado...';
+        });
+    </script>
 }

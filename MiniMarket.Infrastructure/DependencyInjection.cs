@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,12 @@ namespace MiniMarket.Infrastructure
             services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
+            // Las llaves de las cookies van en la base de datos: el servidor de internet
+            // se apaga cuando nadie lo usa y pierde sus archivos
+            services.AddDataProtection()
+                .SetApplicationName("Colmify")
+                .PersistKeysToDbContext<AppDbContext>();
+
 
             // B) Identity
             services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -27,12 +34,17 @@ namespace MiniMarket.Infrastructure
                 options.Password.RequireLowercase = false;
                 options.Password.RequireDigit = false;
                 options.User.RequireUniqueEmail = true;
+
+                // Después de 5 contraseñas malas, la cuenta espera 5 minutos
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
              .AddEntityFrameworkStores<AppDbContext>()
              .AddDefaultTokenProviders()
              .AddErrorDescriber<SpanishIdentityErrorDescriber>()
              .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
             services.AddScoped<IRegistroTiendaService, RegistroTiendaService>();
+            services.AddScoped<IDemoService, DemoService>();
             services.AddScoped<IUsuarioService, UsuarioService>();
             services.AddScoped<ICategoriaService, CategoriaService>();
             services.AddScoped<IProductoService, ProductoService>();

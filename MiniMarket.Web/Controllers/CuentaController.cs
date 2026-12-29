@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using MiniMarket.Application.Interfaces;
 using MiniMarket.Application.Models;
 using MiniMarket.Infrastructure.Identity;
@@ -14,15 +15,18 @@ public class CuentaController : Controller
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IRegistroTiendaService _registro;
+    private readonly IDemoService _demo;
 
     public CuentaController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
-        IRegistroTiendaService registro)
+        IRegistroTiendaService registro,
+        IDemoService demo)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _registro = registro;
+        _demo = demo;
     }
 
     // ==========================================
@@ -38,6 +42,7 @@ public class CuentaController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("entrada")]
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
@@ -56,7 +61,7 @@ public class CuentaController : Controller
         }
 
         var resultado = await _signInManager.PasswordSignInAsync(
-            usuario, model.Password, model.Recordarme, lockoutOnFailure: false);
+            usuario, model.Password, model.Recordarme, lockoutOnFailure: true);
 
         if (resultado.Succeeded)
         {
@@ -66,6 +71,12 @@ public class CuentaController : Controller
             }
 
             return RedirectToAction("Index", "Home");
+        }
+
+        if (resultado.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "Demasiados intentos. Espera 5 minutos y vuelve a probar.");
+            return View(model);
         }
 
         ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos.");
@@ -84,6 +95,7 @@ public class CuentaController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("entrada")]
     public async Task<IActionResult> Registro(RegistroTiendaViewModel model)
     {
         // 1. Validar el formulario
@@ -124,6 +136,36 @@ public class CuentaController : Controller
         await _signInManager.SignInAsync(usuario!, isPersistent: false);
 
         // 7. Redireccionar al Home
+        return RedirectToAction("Index", "Home");
+    }
+
+    // ==========================================
+    // TIENDA DE EJEMPLO
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("entrada")]
+    public async Task<IActionResult> Probar()
+    {
+        // Con una sesión abierta, los datos de ejemplo caerían en la tienda de ese usuario
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        var resultado = await _demo.CrearAsync();
+
+        if (!resultado.Exitoso)
+        {
+            TempData["Error"] = resultado.Errores.FirstOrDefault();
+            return RedirectToAction(nameof(Login));
+        }
+
+        var usuario = await _userManager.FindByIdAsync(resultado.UsuarioId!);
+        await _signInManager.SignInAsync(usuario!, isPersistent: false);
+
+        TempData["Exito"] = "Esta tienda es solo tuya y trae datos inventados. Prueba lo que quieras: se borra en 24 horas.";
         return RedirectToAction("Index", "Home");
     }
 

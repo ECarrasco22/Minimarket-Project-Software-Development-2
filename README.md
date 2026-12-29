@@ -71,13 +71,33 @@ Necesitas Visual Studio con la carga de trabajo **Desarrollo de ASP.NET y web**,
 ### Datos de ejemplo
 
 Elige el perfil **Cargar demo** en la lista junto al botón de ejecutar y pulsa **Ctrl+F5**. **Borra toda la base de datos** y la llena con un colmado inventado: seis meses de ventas, compras, fiado y cierres de caja. Antes de borrar pide confirmación.
+
 La contraseña de la base de datos nunca va en `appsettings.json`, porque ese archivo se sube a GitHub.
+
+## Publicación
+
+La página corre en Vercel dentro de un contenedor (`Dockerfile`) y la base de datos está en Neon. Cada `push` a `master` publica la versión nueva.
+
+En Vercel hay dos variables de entorno, solo para **Production**:
+
+| Nombre | Valor |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | La conexión de la rama `production` de Neon |
+| `PORT` | `8080` |
+
+Las migraciones no se aplican solas. Si un cambio trae una migración, antes del `push` hay que ejecutar:
+
+```powershell
+Update-Database -Args "produccion"
+```
+
+Ese comando usa la conexión `Produccion` de los secretos de usuario.
 
 ## Pruebas
 
 En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
 
-Hay 128 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado, caja, facturación, análisis y los datos de ejemplo.
+Hay 131 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado, caja, facturación, análisis, los datos de ejemplo y la tienda del visitante.
 
 ## Decisiones técnicas
 
@@ -94,4 +114,6 @@ Hay 128 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, su
 - **ITBIS incluido:** el precio de venta ya trae el impuesto. Cada línea guarda la tasa y el monto de ese día, así que cambiar un producto no altera facturas anteriores.
 - **Comprobantes sin saltos:** el número se toma en la misma transacción que la venta. Si la venta falla, el número no se gasta.
 - **Ganancia sin adivinar:** es lo vendido menos el ITBIS y el costo de ese día. Las ventas que no guardaron esos datos se informan aparte, no se cuentan como ganancia.
+- **Una tienda por visitante:** quien prueba la página recibe su propio colmado inventado, que se borra después de 24 horas. Nadie ve ni daña lo de otro.
+- **Llaves en la base de datos:** el servidor se apaga cuando nadie lo usa. Las llaves de las sesiones viven en PostgreSQL, así que nadie pierde su sesión.
 - **Modo oscuro con variables:** todos los colores están al inicio de `site.css`. El modo oscuro solo cambia esos valores, y lo impreso siempre sale en claro.

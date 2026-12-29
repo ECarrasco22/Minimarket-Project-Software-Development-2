@@ -5,13 +5,11 @@ using MiniMarket.Domain.Entities;
 using MiniMarket.Domain.Enums;
 using MiniMarket.Infrastructure.Identity;
 using System.Reflection;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace MiniMarket.Infrastructure.Persistence
 {
-    public class AppDbContext : IdentityDbContext<ApplicationUser>
+    public class AppDbContext : IdentityDbContext<ApplicationUser>, IDataProtectionKeyContext
     {
         private readonly ICurrentTenant _currentTenant;
 
@@ -47,6 +45,9 @@ namespace MiniMarket.Infrastructure.Persistence
         public DbSet<MovimientoCaja> MovimientosCaja { get; set; }
 
         public DbSet<SecuenciaComprobante> SecuenciasComprobantes { get; set; }
+
+        // Las llaves con que se firman las cookies de sesión
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
         private int? TiendaActual => _currentTenant.TiendaId;
 

@@ -39,7 +39,7 @@ public class CargadorDemo
         avisar("Creando la tienda, los usuarios y el catálogo...");
         var tienda = new Tienda
         {
-            Nombre = "Colmado Buen Tramo",
+            Nombre = "Colmado y Frituras La Poderosa",
             Rnc = "000000000",
             Direccion = "Calle de Ejemplo 45, Santo Domingo",
             Telefono = "809-555-0100",
@@ -49,30 +49,42 @@ public class CargadorDemo
         await _db.SaveChangesAsync();
 
         var equipo = new EquipoDemo(
-            await CrearUsuarioAsync(tienda, "Laura Beltré", CorreoAdmin, Roles.Admin, password),
-            await CrearUsuarioAsync(tienda, "Yudelka Rosario", CorreoManana, Roles.Caja, password),
-            await CrearUsuarioAsync(tienda, "Wander Medrano", CorreoTarde, Roles.Caja, password));
+            await CrearUsuarioAsync(tienda, "María Adames", CorreoAdmin, Roles.Admin, password),
+            await CrearUsuarioAsync(tienda, "Sócrates Paulino", CorreoManana, Roles.Caja, password),
+            await CrearUsuarioAsync(tienda, "Yudelka Rosario", CorreoTarde, Roles.Caja, password));
 
+        await LlenarAsync(tienda.Id, equipo, ahoraUtc, DiasDeVentas, VentasPorDia, avisar);
+        await transaccion.CommitAsync();
+    }
+
+    // ==========================================
+    // LLENAR UNA TIENDA
+    // ==========================================
+
+    // No borra nada ni abre transacción: eso lo decide quien la llama
+    public async Task LlenarAsync(
+        int tiendaId, EquipoDemo equipo, DateTime ahoraUtc, int dias, int ventasPorDia, Action<string> avisar)
+    {
         var catalogo = new CatalogoDemo();
         _db.AddRange(catalogo.Categorias);
         _db.AddRange(catalogo.Suplidores);
         _db.AddRange(catalogo.Productos.Select(p => p.Producto));
         _db.AddRange(catalogo.Clientes);
-        await GuardarAsync(tienda.Id);   // aquí se generan los Id que usa el simulador
+        await GuardarAsync(tiendaId);   // aquí se generan los Id que usa el simulador
 
-        avisar($"Simulando {DiasDeVentas} días de ventas...");
-        var demo = new SimuladorDemo(catalogo, equipo, ahoraUtc, DiasDeVentas, VentasPorDia);
+        avisar($"Simulando {dias} días de ventas...");
+        var demo = new SimuladorDemo(catalogo, equipo, ahoraUtc, dias, ventasPorDia);
         demo.Simular();
 
         // Los productos terminaron con otro stock y otro costo
         _db.Add(demo.Consumo);
         _db.Add(demo.CreditoFiscal);
-        await GuardarAsync(tienda.Id);
+        await GuardarAsync(tiendaId);
         _db.ChangeTracker.Clear();
 
         avisar($"Guardando {demo.Compras.Count:N0} compras y {demo.Ventas.Count:N0} ventas. Esto tarda...");
-        await GuardarPorPartesAsync(demo.Compras, tienda.Id);
-        await GuardarPorPartesAsync(demo.Ventas, tienda.Id);
+        await GuardarPorPartesAsync(demo.Compras, tiendaId);
+        await GuardarPorPartesAsync(demo.Ventas, tiendaId);
 
         avisar($"Guardando {demo.Movimientos.Count:N0} movimientos de inventario...");
 
@@ -83,13 +95,11 @@ public class CargadorDemo
             m.Movimiento.CompraId = m.Compra?.Id;
         }
 
-        await GuardarPorPartesAsync(demo.Movimientos.Select(m => m.Movimiento), tienda.Id);
+        await GuardarPorPartesAsync(demo.Movimientos.Select(m => m.Movimiento), tiendaId);
 
         avisar("Guardando la caja y los abonos...");
-        await GuardarPorPartesAsync(demo.Cajas, tienda.Id, porParte: 20);
-        await GuardarPorPartesAsync(demo.Abonos, tienda.Id);
-
-        await transaccion.CommitAsync();
+        await GuardarPorPartesAsync(demo.Cajas, tiendaId, porParte: 20);
+        await GuardarPorPartesAsync(demo.Abonos, tiendaId);
     }
 
     // ==========================================
@@ -122,8 +132,9 @@ public class CargadorDemo
     // ==========================================
     // GUARDAR
     // ==========================================
-    private async Task<string> CrearUsuarioAsync(
-        Tienda tienda, string nombre, string correo, string rol, string password)
+    // Sin contraseña, a la cuenta no se puede entrar desde el inicio de sesión
+    public async Task<string> CrearUsuarioAsync(
+        Tienda tienda, string nombre, string correo, string rol, string? password = null)
     {
         var usuario = new ApplicationUser
         {
@@ -133,7 +144,9 @@ public class CargadorDemo
             TiendaId = tienda.Id
         };
 
-        Revisar(await _usuarios.CreateAsync(usuario, password));
+        Revisar(password == null
+            ? await _usuarios.CreateAsync(usuario)
+            : await _usuarios.CreateAsync(usuario, password));
         Revisar(await _usuarios.AddToRoleAsync(usuario, rol));
 
         return usuario.Id;
