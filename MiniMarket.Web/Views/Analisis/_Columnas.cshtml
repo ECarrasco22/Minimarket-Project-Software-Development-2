@@ -1,0 +1,61 @@
+﻿@using System.Globalization
+@using MiniMarket.Application.Models
+@model List<PuntoDto>
+@{
+    var mayor = Model.Max(p => p.Total);
+
+    // El tope del eje: el primer número redondo (1, 2 o 5 con ceros) que alcanza
+    decimal tope = 1;
+    for (var potencia = 1m; tope < mayor; potencia *= 10)
+    {
+        tope = new[] { potencia, potencia * 2, potencia * 5, potencia * 10 }.First(n => n >= mayor || n == potencia * 10);
+    }
+
+    // CSS exige punto decimal, aunque la computadora use coma
+    string Alto(decimal total) => (total / tope * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+
+    // Como máximo seis etiquetas abajo, para que no se encimen
+    var cada = (Model.Count + 5) / 6;
+    var masAlta = Model.First(p => p.Total == mayor);
+}
+
+<div class="grafico" role="img" aria-label="La más alta es @masAlta.Etiqueta, con RD$ @mayor.ToString("N2"). Los datos completos están en la tabla.">
+    <div class="eje">
+        <span>@tope.ToString("#,0.##")</span>
+        <span>@((tope / 2).ToString("#,0.##"))</span>
+        <span>0</span>
+    </div>
+    <div class="columnas">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var p = Model[i];
+            <div class="columna @(i >= Model.Count / 2 ? "a-la-izquierda" : "")"
+                 data-dato="@p.Etiqueta: RD$ @p.Total.ToString("N2") en @p.Ventas @(p.Ventas == 1 ? "venta" : "ventas")">
+                <div class="barra-dato" style="height: @Alto(p.Total)"></div>
+                @if (i % cada == 0)
+                {
+                    <span class="columna-nombre">@p.Etiqueta</span>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<details class="ver-tabla">
+    <summary>Ver en tabla</summary>
+    <table class="table table-sm">
+        <thead>
+            <tr><th>Cuándo</th><th class="text-end">Ventas</th><th class="text-end">Total</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Etiqueta</td>
+                    <td class="text-end">@p.Ventas</td>
+                    <td class="text-end">@p.Total.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</details>

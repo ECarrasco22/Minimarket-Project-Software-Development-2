@@ -1,0 +1,48 @@
+﻿@using System.Globalization
+@using MiniMarket.Application.Models
+@model AnalisisViewModel
+@{
+    decimal Valor(ProductoVendidoDto p) => Model.Orden switch
+    {
+        OrdenProductos.Vendido => p.Vendido,
+        OrdenProductos.Ganancia => p.Ganancia ?? 0,
+        _ => p.Unidades
+    };
+
+    // La barra compara cada producto con el primero. Una pérdida no lleva barra
+    var mayor = Math.Max(Model.Datos.Productos.Max(Valor), 1);
+    string Ancho(ProductoVendidoDto p)
+        => (Math.Max(Valor(p), 0) / mayor * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}
+
+<div class="table-responsive">
+    <table class="table align-middle productos-vendidos">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                @foreach (var orden in Enum.GetValues<OrdenProductos>())
+                {
+                    <th class="text-end" aria-sort="@(orden == Model.Orden ? "descending" : null)">
+                        <a asp-action="Index" asp-fragment="productos" asp-route-orden="@orden"
+                           asp-route-desde="@Model.Desde.ToString("yyyy-MM-dd")" asp-route-hasta="@Model.Hasta.ToString("yyyy-MM-dd")">@orden</a>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Datos.Productos)
+            {
+                <tr>
+                    <td>
+                        @p.Nombre
+                        <div class="barra-producto" style="width: @Ancho(p)"></div>
+                    </td>
+                    <td class="text-end">@p.Unidades.ToString("N0")</td>
+                    <td class="text-end">@p.Vendido.ToString("N2")</td>
+                    <td class="text-end">@(p.Ganancia?.ToString("N2") ?? "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small">Se muestran 20 como máximo. La ganancia es lo vendido, menos el ITBIS, menos el costo.</p>

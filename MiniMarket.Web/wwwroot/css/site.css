@@ -1106,3 +1106,148 @@ td.text-end, th.text-end {
         align-items: start;
     }
 }
+
+/* ---------- 15. Análisis ---------- */
+.filtro-fechas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+}
+
+.periodos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+    .periodos .elegido {
+        color: var(--accion-oscuro);
+        background: var(--accion-suave);
+        border-color: var(--accion);
+    }
+
+.graficos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.grafico {
+    display: flex;
+    gap: .5rem;
+    height: 14rem;
+    padding: 2.25rem 0 1.5rem;
+}
+
+/* Los números van centrados en su línea: medio renglón más arriba y más abajo */
+.eje {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-block: -.6rem;
+    color: var(--tinta-suave);
+    font-size: .8125rem;
+    line-height: 1.2rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Las dos líneas de arriba son fondo. La de abajo es el borde */
+.columnas {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    border-bottom: 1px solid var(--borde-control);
+    background: linear-gradient(var(--linea), var(--linea)) top / 100% 1px no-repeat, linear-gradient(var(--linea), var(--linea)) center / 100% 1px no-repeat;
+}
+
+/* La columna ocupa todo el alto, para que sea fácil tocarla aunque la barra sea baja */
+.columna {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 1px;
+}
+
+    .columna:hover {
+        background: var(--accion-suave);
+    }
+
+        /* El dato exacto, al pasar el ratón o tocar */
+        .columna:hover::after {
+            content: attr(data-dato);
+            position: absolute;
+            bottom: calc(100% + .5rem);
+            left: 0;
+            z-index: 1;
+            padding: .125rem .5rem;
+            border-radius: .25rem;
+            color: var(--fondo);
+            background: var(--tinta);
+            font-size: .8125rem;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+    .columna.a-la-izquierda:hover::after {
+        right: 0;
+        left: auto;
+    }
+
+.barra-dato {
+    width: 100%;
+    max-width: 1.5rem;
+    border-radius: .25rem .25rem 0 0;
+    background: var(--accion);
+}
+
+.columna-nombre {
+    position: absolute;
+    top: calc(100% + .25rem);
+    left: 50%;
+    color: var(--tinta-suave);
+    font-size: .8125rem;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.ver-tabla summary {
+    width: fit-content;
+    margin-top: .5rem;
+    color: var(--accion);
+    cursor: pointer;
+}
+
+.productos-vendidos td:first-child {
+    width: 45%;
+}
+
+.productos-vendidos th[aria-sort] a {
+    color: var(--tinta);
+}
+
+.barra-producto {
+    height: .5rem;
+    margin-top: .25rem;
+    border-radius: 0 .25rem .25rem 0;
+    background: var(--accion);
+}
+
+/* En el celular, menos espacio entre columnas para que quepan las cuatro */
+@media (max-width: 575.98px) {
+    .productos-vendidos > :not(caption) > * > * {
+        padding-inline: .5rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .graficos {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}

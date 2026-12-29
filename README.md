@@ -5,7 +5,7 @@
 
 Sistema web de gestión para mini markets y colmados de República Dominicana. Varias tiendas usan la misma aplicación y cada una ve solo sus propios datos (multi-tenant).
 
-> Los módulos principales están completos. Siguen el análisis de ventas y la publicación en internet.
+> Los módulos principales están completos. Siguen el modo oscuro y la publicación en internet.
 
 ## Módulos
 
@@ -19,6 +19,7 @@ Sistema web de gestión para mini markets y colmados de República Dominicana. V
 | Inventario | Consulta stock, ajusta con motivo y ve los movimientos | Consulta stock |
 | Productos | Crea, edita, activa y desactiva | Consulta los activos, sin ver el costo |
 | Categorías | Administra | Consulta las activas |
+| Análisis | Ventas por día y hora, productos más vendidos, ganancia y productos sin movimiento | Sin acceso |
 | Compras | Registra compras y ve el historial | Sin acceso |
 | Suplidores | Administra | Sin acceso |
 | Usuarios | Crea, activa y desactiva cajeros | Sin acceso |
@@ -63,7 +64,7 @@ La cadena de conexión está en `MiniMarket.Web/appsettings.json`.
 
 En Visual Studio: **Prueba > Ejecutar todas las pruebas**. En una terminal: `dotnet test`.
 
-Hay 108 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado, caja y facturación.
+Hay 118 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, suplidores, ventas, compras, inventario, panel, clientes, fiado, caja, facturación y análisis.
 
 ## Decisiones técnicas
 
@@ -79,3 +80,4 @@ Hay 108 pruebas. Cubren el aislamiento entre tiendas, categorías, productos, su
 - **Caja con movimientos:** cada entrada o salida de efectivo guarda un movimiento. El monto esperado se calcula con ellos, y una caja cerrada no recibe más.
 - **ITBIS incluido:** el precio de venta ya trae el impuesto. Cada línea guarda la tasa y el monto de ese día, así que cambiar un producto no altera facturas anteriores.
 - **Comprobantes sin saltos:** el número se toma en la misma transacción que la venta. Si la venta falla, el número no se gasta.
+- **Ganancia sin adivinar:** es lo vendido menos el ITBIS y el costo de ese día. Las ventas que no guardaron esos datos se informan aparte, no se cuentan como ganancia.

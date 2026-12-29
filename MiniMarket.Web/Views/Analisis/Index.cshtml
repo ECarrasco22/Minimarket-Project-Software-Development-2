@@ -1,0 +1,136 @@
+﻿@using MiniMarket.Application.Models
+@model AnalisisViewModel
+@{
+    ViewData["Title"] = "Análisis";
+    var d = Model.Datos;
+
+    var hoy = DateOnly.FromDateTime(DateTime.UtcNow.AHoraLocal());
+    var periodos = new (string Texto, DateOnly Desde)[]
+    {
+        ("Hoy", hoy),
+        ("7 días", hoy.AddDays(-6)),
+        ("30 días", hoy.AddDays(-29)),
+        ("Este mes", new DateOnly(hoy.Year, hoy.Month, 1))
+    };
+
+    // Las fechas viajan en la dirección en este formato, sin importar el idioma de la computadora
+    string Fecha(DateOnly f) => f.ToString("yyyy-MM-dd");
+
+    var dias = Model.Hasta.DayNumber - Model.Desde.DayNumber + 1;
+    var anterior = dias == 1 ? "el día anterior" : $"los {dias} días anteriores";
+}
+
+<h1 class="h3 mb-3">Análisis</h1>
+
+<form asp-action="Index" method="get" class="filtro-fechas">
+    <div class="periodos">
+        @foreach (var p in periodos)
+        {
+            var elegido = p.Desde == Model.Desde && Model.Hasta == hoy;
+            <a asp-action="Index" asp-route-desde="@Fecha(p.Desde)" asp-route-hasta="@Fecha(hoy)" asp-route-orden="@Model.Orden"
+               class="btn btn-outline-secondary @(elegido ? "elegido" : "")" aria-current="@(elegido ? "true" : null)">@p.Texto</a>
+        }
+    </div>
+    <div>
+        <label for="desde" class="form-label">Desde</label>
+        <input type="date" id="desde" name="desde" value="@Fecha(Model.Desde)" max="@Fecha(hoy)" class="form-control" required />
+    </div>
+    <div>
+        <label for="hasta" class="form-label">Hasta</label>
+        <input type="date" id="hasta" name="hasta" value="@Fecha(Model.Hasta)" max="@Fecha(hoy)" class="form-control" required />
+    </div>
+    <input type="hidden" name="orden" value="@Model.Orden" />
+    <button type="submit" class="btn btn-outline-primary">Ver</button>
+</form>
+
+@if (d.Ventas == 0)
+{
+    <p class="text-muted">No hubo ventas en esas fechas.</p>
+}
+else
+{
+    <section class="mb-4">
+        <h2 class="h5 mb-0">Vendido</h2>
+        <p class="dia-total cifra"><small>RD$</small>@d.Total.ToString("N2")</p>
+        <p class="dia-detalle">
+            En @d.Ventas @(d.Ventas == 1 ? "venta" : "ventas"), RD$ @((d.Total / d.Ventas).ToString("N2")) por venta.
+            @if (d.TotalAnterior > 0)
+            {
+                var cambio = Math.Round((d.Total - d.TotalAnterior) / d.TotalAnterior * 100);
+                <span>@(cambio == 0 ? "Igual que" : $"{Math.Abs(cambio):N0} % {(cambio > 0 ? "más" : "menos")} que") @anterior.</span>
+            }
+        </p>
+        @if (d.Ganancia is decimal ganancia)
+        {
+            <p class="mt-2 mb-0">Ganancia: <strong>RD$ @ganancia.ToString("N2")</strong></p>
+        }
+        @if (d.VendidoSinDatos > 0)
+        {
+            <p class="text-muted small mb-0">
+                La ganancia no incluye RD$ @d.VendidoSinDatos.ToString("N2") de ventas viejas, que no guardaron el costo o el ITBIS.
+            </p>
+        }
+    </section>
+
+    <div class="graficos">
+        <section class="panel">
+            <h2 class="h5">Ventas por @(dias <= 31 ? "día" : "mes"), en RD$</h2>
+            <partial name="_Columnas" model="d.PorFecha" />
+        </section>
+        <section class="panel">
+            <h2 class="h5">Ventas por hora, en RD$</h2>
+            <partial name="_Columnas" model="d.PorHora" />
+        </section>
+    </div>
+
+    <section id="productos" class="mt-4">
+        <h2 class="h5">Productos más vendidos</h2>
+        <p class="text-muted">Toca Unidades, Vendido o Ganancia para cambiar el orden.</p>
+        <partial name="_Productos" model="Model" />
+    </section>
+}
+
+<section class="mt-4">
+    <h2 class="h5">Productos sin movimiento</h2>
+
+    @if (d.CantidadSinMovimiento == 0)
+    {
+        <p class="text-muted">
+            Ninguno. Aquí salen los productos con stock que no se vendieron en esas fechas. Los que llegaron en esas fechas no cuentan.
+        </p>
+    }
+    else
+    {
+        <p>
+            Hay <strong>RD$ @d.DineroParado.ToString("N2")</strong> en
+            @d.CantidadSinMovimiento @(d.CantidadSinMovimiento == 1 ? "producto que no se vendió" : "productos que no se vendieron") en esas fechas.
+        </p>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Última venta</th>
+                        <th class="text-end">Stock</th>
+                        <th class="text-end">Costo del stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in d.SinMovimiento)
+                    {
+                        <tr>
+                            <td>@p.Nombre</td>
+                            <td>@(p.UltimaVenta?.AHoraLocal().ToString("dd/MM/yyyy") ?? "Nunca")</td>
+                            <td class="text-end">@p.Stock</td>
+                            <td class="text-end">@p.Dinero.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (d.CantidadSinMovimiento > d.SinMovimiento.Count)
+        {
+            <p class="text-muted small">Se muestran los @d.SinMovimiento.Count con más dinero en el estante.</p>
+        }
+    }
+</section>
